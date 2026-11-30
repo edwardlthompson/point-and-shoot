@@ -83,3 +83,13 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 **Tasks for the planning agent**
 
 - [ ] Evaluate a native DNG writer path (DngCreator as fallback) instead of post-patching DngCreator output in TiffDngColorMatrixPatch, and look at a CFA-domain denoise for bursts — Owning the writer removes the aux-camera tag patching, and RawLens's numbers show a pre-demosaic GPU denoise is practical on mid-range phones. Label: `[AGENT]` · Priority: P3 · https://github.com/matthew777777/RawLens/releases/tag/2.4.58
+
+## 2026-11-30
+
+**News and updates**
+
+- RawLens [2.4.64](https://github.com/matthew777777/RawLens/releases/tag/2.4.64) (Nov 29, GPL-3.0) adds shutter priority for stills (pick a shutter speed and auto ISO follows the light), optional standard lossless-JPEG compression for Bayer and HDR+ DNGs (off by default for linear DNGs, for wider editor compatibility), JPEG XL export from its develop queue, and CPU fallback when the GPU merge or DCT denoiser output looks wrong. Idea source only; copy no code.
+
+**Tasks for the planning agent**
+
+- [ ] Evaluate optional lossless-JPEG (compression 7) DNG output alongside the native DNG writer idea, and test the files in Lightroom, darktable and RawTherapee — RawLens now ships it for Bayer DNGs, and it would cut point-and-shoot's RAW storage without losing data. Label: `[AGENT]` · Priority: P3 · https://github.com/matthew777777/RawLens/releases/tag/2.4.64 (not synced: no /build queue)

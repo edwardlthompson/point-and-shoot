@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 7 · LOCAL 7 · CLOUD 0 · AUTO 7 · HUMAN 18 · ADB 0 · **32 open**
+**Remaining:** AGENT 8 · LOCAL 8 · CLOUD 0 · AUTO 7 · HUMAN 18 · ADB 0 · **33 open**
 <!-- /remaining-tally -->
 
 Live board. Canonical shape: agent-project-bootstrap `BUILD_PLAN_TEMPLATE.md`.
@@ -57,6 +57,7 @@ Standing queue for This Computer. Rows: `🔲 [AGENT][LOCAL] … — scope: path
 <!-- local-agent-lane:begin -->
 - 🔲 [AGENT][LOCAL] Pin pillow>=13.0.0 for JPEG/DNG compare scripts — scope: scripts/ (news P1, 2026-11-13) https://github.com/advisories/GHSA-xcvg-w56q-r89m
 - 🔲 [AGENT][LOCAL] Bump the Gradle wrapper 9.5.1 to 9.9.2 and commit the regenerated wrapper jar and distributionSha256Sum — scope: gradle/wrapper/ (news P2, 2026-11-20) https://docs.gradle.org/9.9.2/release-notes.html
+- 🔲 [AGENT][LOCAL] Bump the Gradle wrapper 9.5.1 → 9.9.4 and commit the regenerated wrapper jar and distributionSha256Sum (Critical Kotlin DSL plugin-accessor code injection, High includeModule regex filter; supersedes the open 9.9.2/8.14.8 wrapper row) — scope: gradle/wrapper/ (news P1, 2026-12-11) https://docs.gradle.org/9.9.4/release-notes.html
 - 🔲 [AGENT][LOCAL] Bump Compose BOM 2026.09.00 to 2026.11.01 (Compose 1.13 / Material3 1.5.0) and fix Slider/RangeSlider call sites — scope: gradle/libs.versions.toml,app/,modules/ (news P2, 2026-11-19) https://developer.android.com/blog/posts/jetpack-compose-november-2026-release
 - 🔲 [AGENT][LOCAL] Upgrade CameraX 1.6.1 to 1.7.0 and migrate Camera2Interop V1 / getExtensionEnabledCameraSelector to V2 / ExtensionSessionConfig, then evaluate physical-lens binding and AE/AWB lock with continuous AF for the pro modes — scope: gradle/libs.versions.toml,app/,modules/ (news P2, 2026-11-19) https://developer.android.com/jetpack/androidx/releases/camera
 - 🔲 [AGENT][LOCAL] CRI-032 pns_eye_af_pixel_gate.ps1 — FAIL without face in frame (needs USB face scene) — scope: scripts/pns_eye_af_pixel_gate.ps1

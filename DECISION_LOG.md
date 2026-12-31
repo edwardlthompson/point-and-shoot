@@ -15,6 +15,7 @@ One-page index of [Architecture Decision Records](docs/adr/README.md). **Append 
 | [0009](docs/adr/0009-modular-boundaries.md) | 2026-06-17 | Gradle `modules/pns-*` libraries; hub UI + capture session glue stays in `:app` | Accepted |
 | [0010](docs/adr/0010-extension-handoff-wave-c.md) | 2026-06-20 | Isolated extension handoff for Wave C HDR/AUTO (no inline session merge) | Accepted |
 | [0011](docs/adr/0011-foss-play-distribution-flavors.md) | 2026-11-16 | foss / play flavors; F-Droid has no ML Kit | Accepted |
+| [0012](docs/adr/0012-deep-camera-stack-out-of-tree.md) | 2026-12-31 | Deep camera stack (Camera3 / OEM pipelines) is out of tree | Accepted |
 
 ### 2026-07-22 — Bootstrap template v0.15.0 Reference alignment
 

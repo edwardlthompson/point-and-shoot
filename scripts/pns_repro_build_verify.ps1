@@ -101,7 +101,10 @@ if ($failures.Count -eq 0) {
     $parsed = $sbomJson | ConvertFrom-Json
     if ($parsed.bomFormat -ne 'CycloneDX') { throw "bomFormat not CycloneDX" }
     if ($parsed.components.Count -lt 1) { throw "SBOM components empty" }
-    $purls = @($parsed.components | ForEach-Object { $_.purl } | Sort-Object)
+    # Ordinal sort: Sort-Object is culture-sensitive and orders e.g. "ui-graphics" vs "ui@" differently
+    # under Windows PowerShell 5.1 and PowerShell 7, which changed the fingerprint per shell.
+    $purls = [string[]]@($parsed.components | ForEach-Object { $_.purl })
+    [Array]::Sort($purls, [StringComparer]::Ordinal)
     $fingerprint = Get-Sha256Hex ($purls -join "`n")
     if ($WriteSbomBaseline.IsPresent) {
       $reproDir = Split-Path -Parent $sbomBaseline

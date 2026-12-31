@@ -62,6 +62,15 @@ class CaptureHaptics(private val appContext: Context) {
         return true
     }
 
+    /** IMP-13 — single light tick when the horizon enters the level band (no post-readout delay). */
+    @MainThread
+    fun fireLevelLockTick(): Boolean {
+        val v = vibrator ?: return false
+        if (!v.hasVibrator()) return false
+        runCatching { fireTick(v) }
+        return true
+    }
+
     /**
      * Cancel any pending still tick. Useful if the capture is aborted between
      * scheduling and firing. Safe to call when nothing is pending.

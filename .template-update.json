@@ -1,6 +1,6 @@
 {
   "upstream": "edwardlthompson/agent-project-bootstrap",
   "check_interval": "weekly",
-  "last_checked": null,
+  "last_checked": "2026-12-31T21:05:27.9023256Z",
   "notify_method": "stdout"
 }

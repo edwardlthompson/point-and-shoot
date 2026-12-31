@@ -145,7 +145,7 @@ Reusable agent prompts for this repo. Each entry: **When** · **Read first** · 
 
 **When:** Executing open sprints from [`BUILD_PLAN.md`](BUILD_PLAN.md) (active: **Milestone H**; Milestone **T** closed — archive only).
 
-**Read first:** [`AGENT_MEMORY.md`](AGENT_MEMORY.md) · [`docs/LOCAL_FIRST_DEV_LOOP.md`](docs/LOCAL_FIRST_DEV_LOOP.md) · relevant **`.cursor/rules/*-lock.mdc`**
+**Read first:** [`AGENT_MEMORY.md`](.agent/AGENT_MEMORY.md) · [`docs/LOCAL_FIRST_DEV_LOOP.md`](docs/LOCAL_FIRST_DEV_LOOP.md) · relevant **`.cursor/rules/*-lock.mdc`**
 
 **Run:** One sprint at a time → sprint gate in BUILD_PLAN → Tier 0/1/2 as appropriate → tick `[x]` only with Appendix A evidence
 
@@ -175,7 +175,7 @@ Reusable agent prompts for this repo. Each entry: **When** · **Read first** · 
 
 **Read first:** [`BUILD_PLAN.md`](BUILD_PLAN.md) milestone gate · Appendix A
 
-**Run:** Milestone gate script (e.g. `pns_milestone_h_host_gate.ps1` + human checklist for **H**, `pns_milestone_t_gate.ps1` for closed **T**, `pns_m18_gate.ps1` for fleet max-out) → summarize shipped work → [`BUILD_PLAN_COMPLETED.md`](BUILD_PLAN_COMPLETED.md) → refresh [`AGENT_MEMORY.md`](AGENT_MEMORY.md)
+**Run:** Milestone gate script (e.g. `pns_milestone_h_host_gate.ps1` + human checklist for **H**, `pns_milestone_t_gate.ps1` for closed **T**, `pns_m18_gate.ps1` for fleet max-out) → summarize shipped work → [`BUILD_PLAN_COMPLETED.md`](BUILD_PLAN_COMPLETED.md) → refresh [`AGENT_MEMORY.md`](.agent/AGENT_MEMORY.md)
 
 **Pass:** Owner sign-off for human gates; host `-RunTests` green; device evidence paths in `hfr-runs/`
 

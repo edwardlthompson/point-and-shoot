@@ -42,6 +42,15 @@ function Test-ValidJdkRoot([string]$root) {
   return $false
 }
 
+function Get-JdkMajor([string]$root) {
+  $release = Join-Path $root "release"
+  if (Test-Path -LiteralPath $release) {
+    $m = Select-String -LiteralPath $release -Pattern '^JAVA_VERSION="(\d+)' | Select-Object -First 1
+    if ($m) { return [int]$m.Matches[0].Groups[1].Value }
+  }
+  return 0
+}
+
 function Get-PnsJdkCandidatePaths {
   $candidates = New-Object System.Collections.Generic.List[string]
 
@@ -109,7 +118,18 @@ function Get-PnsJdkCandidatePaths {
     $seen[$n] = $true
     [void]$out.Add($n)
   }
-  return $out
+
+  # Detekt 1.23 crashes on JDKs newer than 21 (Android Studio now bundles 25), so try those
+  # last. An explicit PNS_JAVA_HOME still wins.
+  $preferred = New-Object System.Collections.Generic.List[string]
+  $tooNew = New-Object System.Collections.Generic.List[string]
+  $override = if ([string]::IsNullOrWhiteSpace($e)) { "" } else { $e.TrimEnd('\', '/') }
+  foreach ($n in $out) {
+    if ($n -ne $override -and (Get-JdkMajor $n) -gt 21) { [void]$tooNew.Add($n) }
+    else { [void]$preferred.Add($n) }
+  }
+  $preferred.AddRange($tooNew)
+  return $preferred
 }
 
 function Get-PnsJdkHome {

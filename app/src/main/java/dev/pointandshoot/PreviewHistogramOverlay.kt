@@ -82,6 +82,27 @@ fun PreviewHistogramOverlay(
                     size = Size(barW.coerceAtLeast(1f), bh),
                 )
             }
+            // IMP-09: Per-channel R/G/B highlight clip traffic-light dots (top-right inside histogram).
+            val clipFlags = PreviewLumaHistogram.computeChannelClipFlags(rgbBins)
+            val dotRadius = (h * ClipDotLayout.RADIUS_HEIGHT_FRACTION).coerceIn(ClipDotLayout.RADIUS_MIN_PX, ClipDotLayout.RADIUS_MAX_PX)
+            val dotGap = dotRadius * ClipDotLayout.GAP_FACTOR
+            val baseX = w - dotRadius * ClipDotLayout.INSET_FACTOR
+            val dotY = dotRadius * ClipDotLayout.INSET_FACTOR
+            drawCircle(
+                color = ClipDotLayout.RED.copy(alpha = if (clipFlags.redClipped) ClipDotLayout.ON_ALPHA else ClipDotLayout.OFF_ALPHA),
+                radius = dotRadius,
+                center = Offset(baseX - dotGap * 2f, dotY),
+            )
+            drawCircle(
+                color = ClipDotLayout.GREEN.copy(alpha = if (clipFlags.greenClipped) ClipDotLayout.ON_ALPHA else ClipDotLayout.OFF_ALPHA),
+                radius = dotRadius,
+                center = Offset(baseX - dotGap, dotY),
+            )
+            drawCircle(
+                color = ClipDotLayout.BLUE.copy(alpha = if (clipFlags.blueClipped) ClipDotLayout.ON_ALPHA else ClipDotLayout.OFF_ALPHA),
+                radius = dotRadius,
+                center = Offset(baseX, dotY),
+            )
         } else {
             // Luma-only mode (original behaviour)
             val maxCount = bins.maxOrNull()?.coerceAtLeast(1) ?: 1
@@ -97,4 +118,19 @@ fun PreviewHistogramOverlay(
             }
         }
     }
+}
+
+/** Layout and colour constants for the R/G/B highlight-clip dots (IMP-09). */
+@Suppress("MagicNumber") // colour and layout constants are the point of this object
+private object ClipDotLayout {
+    const val RADIUS_HEIGHT_FRACTION = 0.08f
+    const val RADIUS_MIN_PX = 2.5f
+    const val RADIUS_MAX_PX = 5f
+    const val GAP_FACTOR = 2.8f
+    const val INSET_FACTOR = 1.5f
+    const val ON_ALPHA = 0.95f
+    const val OFF_ALPHA = 0.22f
+    val RED = Color(1f, 0.22f, 0.22f)
+    val GREEN = Color(0.22f, 1f, 0.40f)
+    val BLUE = Color(0.25f, 0.62f, 1f)
 }

@@ -45,6 +45,30 @@ class ManualFocusDistanceTest {
     }
 
     @Test
+    fun `snap presets include every metre preset and infinity when lens reaches 1 m`() {
+        val presets = ManualFocusDistance.snapPresetDiopters(10f)
+        assertEquals(listOf(1f, 1f / 1.5f, 0.5f, 0.4f, 0.2f, 0f), presets)
+    }
+
+    @Test
+    fun `snap presets drop presets the lens cannot reach`() {
+        // Closest focus 1.5 m (0.6667 D): 1 m is unreachable, 1.5 m is the nearest preset.
+        val presets = ManualFocusDistance.snapPresetDiopters(0.6667f)
+        assertEquals(listOf(1f / 1.5f, 0.5f, 0.4f, 0.2f, 0f), presets)
+    }
+
+    @Test
+    fun `snap presets fixed at infinity offers only infinity`() {
+        assertEquals(listOf(0f), ManualFocusDistance.snapPresetDiopters(0f))
+    }
+
+    @Test
+    fun `snap preset labels read as metres or infinity`() {
+        assertEquals("1.0m", ManualFocusDistance.formatDioptersShort(1f))
+        assertEquals("∞", ManualFocusDistance.formatDioptersShort(0f))
+    }
+
+    @Test
     fun `focus range slider disabled when fixed`() {
         val range =
             ManualFocusDistance.FocusRange(

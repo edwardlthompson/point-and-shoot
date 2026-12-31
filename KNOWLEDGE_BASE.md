@@ -19,7 +19,10 @@ Curated map of **canonical docs → code → gates**. Index only — do not dupl
 | Code review planning intake | [docs/CODE_REVIEW_PLANNING_INTAKE.md](docs/CODE_REVIEW_PLANNING_INTAKE.md) | Full-project audit `CRI-*` rows for sprint promotion |
 | Multi-agent parallel | [docs/MULTI_AGENT_PARALLEL_ORCHESTRATION.md](docs/MULTI_AGENT_PARALLEL_ORCHESTRATION.md) | Worktrees, schema lock · `pns_agent_worktree_bootstrap.ps1` |
 | Multiplatform migration | [docs/migration/INVENTORY.md](docs/migration/INVENTORY.md) · [DESIGN_BRIEF.md](docs/migration/DESIGN_BRIEF.md) · [TECH_DECISION.md](docs/migration/TECH_DECISION.md) · [PARITY_CHECKLIST.md](docs/migration/PARITY_CHECKLIST.md) | Phases 0–3 docs; BUILD_PLAN MIG.*; Phase 4 not started |
-| M28 peer benchmark | [BUILD_PLAN.md](BUILD_PLAN.md) Milestone 28 · [docs/CAMERA_APP_PIPELINE_BENCHMARK.md](docs/CAMERA_APP_PIPELINE_BENCHMARK.md) (Sprint 28.0) | `pns_camera_app_pipeline_scan.ps1` | Kotlin 2.1+, Jetpack Compose, Camera2, NDK (C++23). Min/target/compile SDK 28 / 36 / 36. No Play Services / Firebase in Gradle (FOSS audit in `pns_verify_toolchain.ps1`).
+| Inspiration file | [INSPIRATION.md](INSPIRATION.md) | 152 numbered apps, repos, hardware UX, libraries & security feeds (`INSP-001`…`INSP-152`) for gap lists & update tracking |
+| Gap list | [docs/GAP_LIST.md](docs/GAP_LIST.md) · [BUILD_PLAN.md](BUILD_PLAN.md) | `IMP-*` open improvements, `NEW-*` features parked for human review |
+| FOSS implementation plan | [docs/PNS_FOSS_IMPLEMENTATION_PLAN.md](docs/PNS_FOSS_IMPLEMENTATION_PLAN.md) · [BUILD_PLAN.md](BUILD_PLAN.md) | Locks (`C1`–`C2`), extraction (`H1`–`H4`), Camera2/Deep Adapter discovery (`M0`–`M4`, `F1`–`F6`); Camera3 stays out of tree |
+| M28 peer benchmark | [BUILD_PLAN.md](BUILD_PLAN.md) Milestone 28 · [docs/CAMERA_APP_PIPELINE_BENCHMARK.md](docs/CAMERA_APP_PIPELINE_BENCHMARK.md) (Sprint 28.0) | `pns_camera_app_pipeline_scan.ps1` | Kotlin 2.1+, Jetpack Compose, Camera2, NDK (C++23). Min/target/compile SDK 28 / 36 / 36. No Play Services / Firebase in Gradle (FOSS audit in `pns_verify_toolchain.ps1`). |
 
 ---
 
@@ -98,6 +101,8 @@ Runtime artifact: `files/fleet_device_matrix.json` (app private storage; pulled 
 | Topic | Doc | Gate |
 |-------|-----|------|
 | Changelog | [CHANGELOG.md](CHANGELOG.md) | `pns_changelog_gate.ps1` |
+| Human-item decisions | [docs/HUMAN_DECISIONS.md](docs/HUMAN_DECISIONS.md) | `pns_human_decision_gate.ps1` · `pns_dependabot_triage.ps1` |
+| Privacy disclosures | [PRIVACY.md](PRIVACY.md) | `pns_privacy_permission_gate.ps1` |
 | Security policy | [SECURITY.md](SECURITY.md) | CodeQL + gitleaks + Trivy CI |
 | Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) | Pre-commit, PR checklist, trunk flow |
 | Coverage manifest | [scripts/changelog_coverage.v1.json](scripts/changelog_coverage.v1.json) | Sync `versionCode` on release |
@@ -151,7 +156,7 @@ Read **`AGENT_REGRESSION_MEMORY.md`** before capture/DNG/preview/fleet edits. Se
 
 | Domain | Files |
 |--------|-------|
-| **Architecture decisions (ADR)** | [DECISION_LOG.md](DECISION_LOG.md), [docs/adr/README.md](docs/adr/README.md), [0001](docs/adr/0001-core-architecture.md) … [0009](docs/adr/0009-modular-boundaries.md) |
+| **Architecture decisions (ADR)** | [DECISION_LOG.md](DECISION_LOG.md), [docs/adr/README.md](docs/adr/README.md), [0001](docs/adr/0001-core-architecture.md) … [0012](docs/adr/0012-deep-camera-stack-out-of-tree.md), [PNS_FOSS_IMPLEMENTATION_PLAN.md](docs/PNS_FOSS_IMPLEMENTATION_PLAN.md) |
 | **Agent memory** | [AGENT_REGRESSION_MEMORY.md](docs/AGENT_REGRESSION_MEMORY.md) |
 | **Camera2 reference** | [CAMERA2_KEYS_AND_APIS_REFERENCE.md](docs/CAMERA2_KEYS_AND_APIS_REFERENCE.md), [camera2_reference_face_eye_appendix.md](docs/camera2_reference_face_eye_appendix.md), [camera2_reference_qr_barcode_appendix.md](docs/camera2_reference_qr_barcode_appendix.md), [CAMERA2_OEM_DISPARITY.md](docs/CAMERA2_OEM_DISPARITY.md), [QCAMERA3_VENDOR_KEY_CATALOG.md](docs/QCAMERA3_VENDOR_KEY_CATALOG.md) |
 | **Capture / DNG / RAW** | [REVERTED_FEATURES_RESTORE_LIST.md](docs/REVERTED_FEATURES_RESTORE_LIST.md), [DNG_OPENABILITY_REGRESSIONS.md](docs/DNG_OPENABILITY_REGRESSIONS.md), [DNG_PS_ALIGNMENT_SPIKE.md](docs/DNG_PS_ALIGNMENT_SPIKE.md), [DNG_PIPELINE_TRIANGULATION_MATRIX.md](docs/DNG_PIPELINE_TRIANGULATION_MATRIX.md), [DNG_FLEET_EXPOSURE_BISECT_MATRIX.md](docs/DNG_FLEET_EXPOSURE_BISECT_MATRIX.md), [PROSHOT_APK_FLEET_ANALYSIS.md](docs/PROSHOT_APK_FLEET_ANALYSIS.md), [DNG_REFERENCE_APPS.md](docs/DNG_REFERENCE_APPS.md), [DNG_REFERENCEAPP_ADB_FINDINGS.md](docs/DNG_REFERENCEAPP_ADB_FINDINGS.md), [DNG_COLOR_REVERT_CHECKPOINT.md](docs/DNG_COLOR_REVERT_CHECKPOINT.md), [RAW_CAPTURE_DEVICE_MATRIX.md](docs/RAW_CAPTURE_DEVICE_MATRIX.md), [RAW_REFERENCE_APP_MATRIX.md](docs/RAW_REFERENCE_APP_MATRIX.md), [M13_7_GATE.md](docs/M13_7_GATE.md), [M13_3E_LOCK_BISECT_RUNBOOK.md](docs/M13_3E_LOCK_BISECT_RUNBOOK.md), [M13_3F_DAYLIGHT_GATE.md](docs/M13_3F_DAYLIGHT_GATE.md), [M13_3H_WIDE_CAL_BISECT.md](docs/M13_3H_WIDE_CAL_BISECT.md) |

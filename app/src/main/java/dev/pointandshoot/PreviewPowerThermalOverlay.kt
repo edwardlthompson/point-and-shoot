@@ -46,7 +46,7 @@ fun PreviewPowerThermalOverlay(
             Log.i(
                 "PNS.PowerThermal",
                 "battery=${next.batteryPct} drainPctPerHr=${next.drainPctPerHour} " +
-                    "thermal=${next.thermalStatus} label=${next.thermalLabel} " +
+                    "drawW=${next.drawWatts} thermal=${next.thermalStatus} label=${next.thermalLabel} " +
                     "highDrain=${PreviewHighDrainMode.isHighDrain(highDrainContext)} " +
                     "fps=${highDrainContext.selectedFps} dcg=${highDrainContext.enableResearchDcgHdr} " +
                     "recording=${highDrainContext.isRecording}",

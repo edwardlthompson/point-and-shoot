@@ -9,6 +9,7 @@ import android.view.Surface
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -106,6 +107,14 @@ fun HorizonLevelOverlay(
         if (!gravityValid) 0f
         else (atan2(-ax.toDouble(), ay.toDouble()) * (180.0 / PI)).toFloat()
     val drawCwDeg = horizonDrawAngleCwDeg(displayDeg, rollDeg)
+
+    // IMP-13: one tick on entering the level band (hysteresis in LevelLockTracker).
+    val levelLock = remember { LevelLockTracker(enterDeg = LEVEL_TOLERANCE_DEG) }
+    val haptics = remember(context) { CaptureHaptics(context) }
+    val rollDeltaForLock = if (gravityValid) computeRollDeltaFromCardinal(rollDeg) else Float.NaN
+    LaunchedEffect(rollDeltaForLock) {
+        if (levelLock.update(rollDeltaForLock)) haptics.fireLevelLockTick()
+    }
 
     Canvas(modifier = modifier) {
         val cx = size.width / 2f
@@ -216,6 +225,23 @@ internal fun computeRollDeltaFromCardinal(rollDeg: Float): Float {
  * @deprecated kept for compatibility with any test that still references it; the overlay now
  * uses [computeRollDeltaFromCardinal] which treats every cardinal as "level".
  */
+/**
+ * IMP-13 pitch axis (pure math, no UI wiring yet). Tilt of the camera's optical axis from
+ * the horizon, in degrees: `0` when the back of the phone is vertical (camera pointed at
+ * the horizon), `+/-90` when lying flat. Uses the Android gravity frame (x right, y up the
+ * screen, z out of the screen). Returns [Float.NaN] when gravity is missing or too weak
+ * (magnitude under about 5 m/s^2).
+ */
+internal fun pitchTiltDegFromGravity(ax: Float, ay: Float, az: Float): Float {
+    // Guard on total magnitude (about 9.8 m/s^2 at rest), not the in-plane part: a phone lying
+    // flat has near-zero in-plane gravity and is still a valid +/-90 degree reading.
+    val mag2 = ax * ax + ay * ay + az * az
+    val finite = ax.isFinite() && ay.isFinite() && az.isFinite()
+    if (!finite || mag2 < MIN_GRAVITY_MAG2) return Float.NaN
+    val planar = kotlin.math.sqrt((ax * ax + ay * ay).toDouble())
+    return (atan2(az.toDouble(), planar) * (180.0 / PI)).toFloat()
+}
+
 @Deprecated("Use computeRollDeltaFromCardinal instead.", ReplaceWith("computeRollDeltaFromCardinal(rollDeg)"))
 internal fun computeRollDeltaFromHorizontal(rollDeg: Float): Float {
     var d = rollDeg % 180f
@@ -223,3 +249,6 @@ internal fun computeRollDeltaFromHorizontal(rollDeg: Float): Float {
     if (d < -90f) d += 180f
     return d
 }
+
+/** Minimum squared gravity magnitude (5 m/s^2) before a pitch reading is trusted. */
+private const val MIN_GRAVITY_MAG2 = 25f

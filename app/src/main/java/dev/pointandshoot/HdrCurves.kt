@@ -152,6 +152,45 @@ object HdrCurves {
      */
     fun identity(value: Float): Float = value
 
+    // ---------- Display tone mapping (IMP-26) ----------
+
+    /** Lower end of the AgX-style log encoding, in stops relative to 1.0. */
+    const val TONEMAP_MIN_EV: Float = -10f
+
+    /** Upper end of the AgX-style log encoding, in stops relative to 1.0. */
+    const val TONEMAP_MAX_EV: Float = 6.5f
+
+    /** Logistic slope used by [agxLikeTonemap] in normalized log space. */
+    const val AGX_LIKE_SLOPE: Double = 6.0
+    const val AGX_LIKE_MIDPOINT: Double = 0.5
+    const val SIGMOID_MIN_LINEAR: Double = 1e-6
+
+    /**
+     * Sigmoid tone map: scene-linear `>= 0` -> display `[0, 1)`. The curve is a logistic
+     * in log2 space centred on [pivot] (default 18% grey maps to 0.5). [contrast] sets the
+     * slope; larger values give a harder shoulder. Negative inputs are treated as 0.
+     */
+    fun sigmoidTonemap(linear: Float, contrast: Float = 1f, pivot: Float = 0.18f): Float {
+        val l = linear.toDouble().coerceAtLeast(SIGMOID_MIN_LINEAR)
+        val x = kotlin.math.log2(l / pivot.toDouble())
+        return (1.0 / (1.0 + kotlin.math.exp(-contrast.toDouble() * x))).toFloat()
+    }
+
+    /**
+     * AgX-style highlight roll-off (own derivation, not the Blender LUT): scene-linear
+     * is log2-encoded over [TONEMAP_MIN_EV]..[TONEMAP_MAX_EV], passed through a logistic
+     * centred at mid-range, then rescaled so 0 maps to 0 and 1 maps to 1. Monotonic in
+     * linear input, and every output is in `[0, 1]`.
+     */
+    fun agxLikeTonemap(linear: Float): Float {
+        val ev = kotlin.math.log2(linear.toDouble().coerceAtLeast(2.0.pow(TONEMAP_MIN_EV.toDouble())))
+        val t = ((ev - TONEMAP_MIN_EV) / (TONEMAP_MAX_EV - TONEMAP_MIN_EV)).coerceIn(0.0, 1.0)
+        fun logistic(u: Double) = 1.0 / (1.0 + kotlin.math.exp(-AGX_LIKE_SLOPE * (u - AGX_LIKE_MIDPOINT)))
+        val lo = logistic(0.0)
+        val hi = logistic(1.0)
+        return ((logistic(t) - lo) / (hi - lo)).coerceIn(0.0, 1.0).toFloat()
+    }
+
     // ---------- PQ / HLG constants (SMPTE ST 2084 / BT.2100) ----------
 
     private const val PQ_M1: Double = 2610.0 / 16384.0

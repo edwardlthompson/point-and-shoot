@@ -1,6 +1,10 @@
 package dev.pointandshoot
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -30,6 +34,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.pointandshoot.backend.DeepAdapterStatus
+import dev.pointandshoot.backend.DeepBackendBridge
+import dev.pointandshoot.deep.DeepAdapterRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -92,6 +99,83 @@ fun AboutScreen(
             AboutHeritageBody(
                 liveSummary = liveSummary,
                 liveHalHfrMaxByCameraId = liveHalHfrMaxByCameraId,
+            )
+        }
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming")
+private fun DeepAdapterCompanionSection(context: Context) {
+    val status =
+        remember(context) {
+            val entry =
+                DeepAdapterRegistry.matchDevice(
+                    manufacturer = Build.MANUFACTURER.orEmpty(),
+                    model = Build.MODEL.orEmpty(),
+                    device = Build.DEVICE.orEmpty(),
+                )
+            DeepBackendBridge(entry) { pkg ->
+                runCatching {
+                    val info = context.packageManager.getPackageInfo(pkg, 0)
+                    info.longVersionCode
+                }.getOrNull()
+            }.probeStatus()
+        }
+    when (status) {
+        DeepAdapterStatus.NotSupported -> Unit
+        is DeepAdapterStatus.NotInstalled -> {
+            PreviewRailSectionTitle("Deep Adapter (optional)")
+            ChromeSettingsIntroText(
+                "${status.entry.displayName} can unlock hardware modes beyond Camera2. " +
+                    "Not required — Camera2 capture always works without it.",
+            )
+            FpsQuickChip(
+                label = "Install Deep Adapter for this phone",
+                selected = false,
+                requiresRoot = false,
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse(status.entry.installUrl))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }.onFailure {
+                        Toast.makeText(context, "Could not open install link.", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                contentDescription = "Install Deep Adapter for this phone",
+            )
+        }
+        is DeepAdapterStatus.Outdated -> {
+            PreviewRailSectionTitle("Deep Adapter (optional)")
+            ChromeSettingsIntroText(
+                "${status.entry.displayName} is installed (v${status.installedVersionCode}), " +
+                    "below recommended v${status.entry.minAdapterVersionCode}. Camera2 stays active.",
+            )
+            FpsQuickChip(
+                label = "Install Deep Adapter for this phone",
+                selected = false,
+                requiresRoot = false,
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse(status.entry.installUrl))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }.onFailure {
+                        Toast.makeText(context, "Could not open install link.", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                contentDescription = "Install Deep Adapter for this phone",
+            )
+        }
+        is DeepAdapterStatus.Ready -> {
+            PreviewRailSectionTitle("Deep Adapter (optional)")
+            ChromeSettingsIntroText(
+                "${status.entry.displayName} detected (v${status.installedVersionCode}).",
             )
         }
     }
@@ -208,6 +292,7 @@ private fun AboutHeritageBody(
         modifier = Modifier.fillMaxWidth(),
         contentDescription = AboutScreenA11y.WIFI_ONLY_UPDATES,
     )
+    DeepAdapterCompanionSection(context = context)
     FpsQuickChip(
         label = "What's new (GitHub release notes)",
         selected = false,

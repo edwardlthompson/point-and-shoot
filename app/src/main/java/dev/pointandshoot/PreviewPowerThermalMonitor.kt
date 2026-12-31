@@ -1,6 +1,8 @@
 package dev.pointandshoot
 
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.os.SystemClock
@@ -23,6 +25,8 @@ class PreviewPowerThermalMonitor(context: Context) {
         val thermalStatus: Int,
         val thermalLabel: String,
         val thermalWarning: Boolean,
+        /** IMP-38: live draw in watts (magnitude of current × voltage); null when the HAL does not report it. */
+        val drawWatts: Float? = null,
     )
 
     fun sample(): Snapshot {
@@ -32,13 +36,22 @@ class PreviewPowerThermalMonitor(context: Context) {
             appendSample(pct, now)
         }
         val thermal = powerManager.currentThermalStatusCompat()
+        val currentNow = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+        val voltage = readBatteryVoltageMv()
         return Snapshot(
             batteryPct = pct,
             drainPctPerHour = PreviewBatteryDrainEstimator.estimateDrainPctPerHour(samples.toList()),
             thermalStatus = thermal,
             thermalLabel = PreviewThermalLabels.labelForStatus(thermal),
             thermalWarning = PreviewThermalLabels.isThermalWarning(thermal),
+            drawWatts = PreviewBatteryWatts.watts(currentNow, voltage),
         )
+    }
+
+    private fun readBatteryVoltageMv(): Int? {
+        val intent = appContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val mv = intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1) ?: -1
+        return mv.takeIf { it > 0 }
     }
 
     fun reset() {

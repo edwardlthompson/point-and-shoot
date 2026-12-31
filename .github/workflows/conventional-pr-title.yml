@@ -12,6 +12,9 @@ jobs:
     name: Check PR title format
     runs-on: ubuntu-latest
     continue-on-error: true
+    # Dependabot titles are generated ("Bump X from A to B") and cannot follow the
+    # lowercase-subject rule; skip the soft check for the bot instead of showing a false red.
+    if: github.actor != 'dependabot[bot]'
 
     steps:
       - uses: amannn/action-semantic-pull-request@v5

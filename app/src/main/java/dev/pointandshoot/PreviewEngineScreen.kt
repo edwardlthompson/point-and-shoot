@@ -6819,7 +6819,7 @@ private fun PreviewEngineContent(
         val mode = settings.falseColorModeEnum()
         val zebraOn = settings.wantsHighlightClipZebraEffective()
         controller.setHighlightClipZebraEnabled(zebraOn)
-        controller.setFalseColorEnabled(mode.wantsFalseColor())
+        controller.setFalseColorEnabled(mode.wantsFalseColor(), mode.wantsElZonePalette())
         controller.setZebraIreThresholdPercent(settings.zebraIreThreshold)
     }
 
@@ -11447,6 +11447,7 @@ private fun PreviewCenterOverlay(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth(),
+                presets = ManualFocusDistance.snapPresetDiopters(manualFocusRackMaxDiopters),
             )
         }
     }
@@ -12416,6 +12417,10 @@ private class PreviewController(
     @Volatile
     private var falseColorEnabled: Boolean = false
 
+    /** IMP-08 — true when the false-color grid uses the EL Zone stop palette. */
+    @Volatile
+    private var falseColorElZonePalette: Boolean = false
+
     @Volatile
     private var zebraIreThresholdPercent: Int = 95
 
@@ -12537,7 +12542,8 @@ private class PreviewController(
         maybeRestart()
     }
 
-    fun setFalseColorEnabled(enabled: Boolean) {
+    fun setFalseColorEnabled(enabled: Boolean, elZonePalette: Boolean = false) {
+        falseColorElZonePalette = elZonePalette
         if (falseColorEnabled == enabled) return
         falseColorEnabled = enabled
         if (!enabled) {
@@ -22569,7 +22575,13 @@ private class PreviewController(
                         if (wall - lastFalseColorProcessWallMs >= falseColorMinIntervalMs) {
                             lastFalseColorProcessWallMs = wall
                             runCatching {
-                                PreviewLumaHistogram.buildFalseColorGridYuv420Y(bytes, w, h, rowStride)
+                                PreviewLumaHistogram.buildFalseColorGridYuv420Y(
+                                    bytes,
+                                    w,
+                                    h,
+                                    rowStride,
+                                    elZonePalette = falseColorElZonePalette,
+                                )
                             }
                                 .onSuccess { grid ->
                                     val camHandler = handler ?: return

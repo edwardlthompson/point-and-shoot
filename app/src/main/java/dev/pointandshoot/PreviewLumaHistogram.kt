@@ -202,6 +202,7 @@ object PreviewLumaHistogram {
         height: Int,
         rowStride: Int,
         cellSizePx: Int = 12,
+        elZonePalette: Boolean = false,
     ): FalseColorFrame {
         require(width > 0 && height > 0) {
             "preview dimensions must be positive (was ${width}x$height)"
@@ -224,15 +225,8 @@ object PreviewLumaHistogram {
             for (col in 0 until cols) {
                 val x0 = col * cellSizePx
                 val x1 = min(x0 + cellSizePx, width)
-                var maxY = 0
-                for (cy in y0 until y1) {
-                    val base = cy * rowStride
-                    for (cx in x0 until x1) {
-                        val v = plane[base + cx].toInt() and 0xFF
-                        if (v > maxY) maxY = v
-                    }
-                }
-                tints[row * cols + col] = falseColorArgbForLuma(maxY)
+                val maxY = maxYInCell(plane, rowStride, x0, x1, y0, y1)
+                tints[row * cols + col] = tintForMaxY(maxY, elZonePalette)
             }
         }
         return FalseColorFrame(
@@ -244,6 +238,23 @@ object PreviewLumaHistogram {
             cellArgb = tints,
         )
     }
+
+    /** Max 8-bit Y over one cell rectangle [x0,x1) × [y0,y1). */
+    private fun maxYInCell(plane: ByteArray, rowStride: Int, x0: Int, x1: Int, y0: Int, y1: Int): Int {
+        var maxY = 0
+        for (cy in y0 until y1) {
+            val base = cy * rowStride
+            for (cx in x0 until x1) {
+                val v = plane[base + cx].toInt() and 0xFF
+                if (v > maxY) maxY = v
+            }
+        }
+        return maxY
+    }
+
+    /** Tint for a cell's max Y: EL Zone stop palette when requested, else the exposure bands. */
+    internal fun tintForMaxY(y: Int, elZonePalette: Boolean): Int =
+        if (elZonePalette) ElZoneScale.argbForEncodedY(y) else falseColorArgbForLuma(y)
 
     /** ARGB tint for a cell; 0 = leave preview visible (normal band). */
     internal fun falseColorArgbForLuma(y: Int): Int =
@@ -481,5 +492,36 @@ object PreviewLumaHistogram {
         val idx = y * rowStride + x * pixelStride
         if (idx + 2 > limit) return 0f
         return (buf.getShort(idx).toInt() and 0xFFFF).toFloat()
+    }
+
+    /** Per-channel highlight clipping flags (IMP-09 traffic-light dots). */
+    data class ChannelClipFlags(
+        val redClipped: Boolean,
+        val greenClipped: Boolean,
+        val blueClipped: Boolean,
+    )
+
+    fun computeChannelClipFlags(
+        rgb: RgbHistogramBins,
+        clipStartBin: Int = 252,
+        clipFractionThreshold: Float = 0.005f,
+    ): ChannelClipFlags {
+        val start = clipStartBin.coerceIn(0, BIN_COUNT - 1)
+        fun isClipped(hist: IntArray): Boolean {
+            var total = 0L
+            var clipped = 0L
+            for (i in 0 until minOf(hist.size, BIN_COUNT)) {
+                val c = hist[i].coerceAtLeast(0).toLong()
+                total += c
+                if (i >= start) clipped += c
+            }
+            if (total <= 0L) return false
+            return clipped.toFloat() / total.toFloat() >= clipFractionThreshold
+        }
+        return ChannelClipFlags(
+            redClipped = isClipped(rgb.r),
+            greenClipped = isClipped(rgb.g),
+            blueClipped = isClipped(rgb.b),
+        )
     }
 }

@@ -1,0 +1,12 @@
+{
+  "schema": "pns_settings_export.v1",
+  "schemaVersion": 1,
+  "exportedAtUtc": "20261231T000000Z",
+  "prefs": {
+    "hud": {},
+    "chrome": {},
+    "ux": {},
+    "workflow": {},
+    "jpegCredits": {}
+  }
+}

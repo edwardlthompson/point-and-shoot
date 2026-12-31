@@ -12,7 +12,7 @@ from pathlib import Path
 try:
     from PIL import Image, ImageOps
 except ImportError:
-    print("FAIL: Pillow required (pip install Pillow)", file=sys.stderr)
+    print("FAIL: Pillow>=13.0.0 required (pip install -r scripts/requirements-compare.txt)", file=sys.stderr)
     sys.exit(2)
 
 

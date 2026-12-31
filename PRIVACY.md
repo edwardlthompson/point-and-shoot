@@ -68,6 +68,9 @@ About / Settings may open **GitHub**, **Venmo** (optional donation), or release 
 | `ACCESS_NOTIFICATION_POLICY` | Optional Do Not Disturb while recording when you grant policy access. |
 | `INTERNET` / `ACCESS_NETWORK_STATE` | Opt-in leaderboard, LAN transfer, WebDAV, and probe HTTP clients. |
 | `NEARBY_WIFI_DEVICES` | LAN tether / companion discovery when you use those features. |
+| `BLUETOOTH_CONNECT` / `BLUETOOTH_ADVERTISE` | Optional **Wear OS remote**: the phone runs a Bluetooth LE server that your paired watch connects to. It starts only after you turn on the Wear remote in settings. Bluetooth is not used for location. |
+| `BLUETOOTH_SCAN` / `BLUETOOTH` / `BLUETOOTH_ADMIN` | Declared for older Android versions and the Bluetooth stack. The app does **not** scan for nearby devices. |
+| `REQUEST_INSTALL_PACKAGES` | Only for the in-app **update** install. Android asks you to allow installs from this app; the update APK is downloaded and checked against its published SHA-256; Android's package installer then asks you to confirm. Nothing installs silently. |
 
 Runtime permission prompts follow the welcome flow ([`WelcomeFlowConfig`](app/src/main/java/dev/pointandshoot/WelcomeFlowConfig.kt)).
 

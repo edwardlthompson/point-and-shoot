@@ -53,7 +53,7 @@ Maps the Cursor **Project Initialization Prompt** template to this repo. **Do no
 | `docs/FOR_AGENTS.md` | [`docs/FOR_AGENTS.md`](docs/FOR_AGENTS.md) | Agent protocol changes |
 | `TEMPLATE_INDEX.json` | [`TEMPLATE_INDEX.json`](TEMPLATE_INDEX.json) | New indexed agent files |
 | `AGENTS.md` | [`AGENTS.md`](AGENTS.md) | New/changed automation scripts, CRITICAL locks, template map |
-| `AGENT_MEMORY.md` | [`AGENT_MEMORY.md`](AGENT_MEMORY.md) | Session startup, milestone boundary, handoff to fresh chat only |
+| `AGENT_MEMORY.md` | [`AGENT_MEMORY.md`](.agent/AGENT_MEMORY.md) | Session startup, milestone boundary, handoff to fresh chat only |
 | `KNOWLEDGE_BASE.md` | [`KNOWLEDGE_BASE.md`](KNOWLEDGE_BASE.md) | New SoT doc, code entry point, or gate script; milestone boundary |
 | Multiplatform migration | [`docs/migration/`](docs/migration/) | Phase 0 inventory · Phase 1 design brief · Phase 2 tech decision · Phase 3 parity checklist; BUILD_PLAN `MIG.*`; re-read before any port work |
 | `PROMPT_LIBRARY.md` | [`PROMPT_LIBRARY.md`](PROMPT_LIBRARY.md) | New high-value agent workflow prompt |
@@ -75,7 +75,7 @@ Maps the Cursor **Project Initialization Prompt** template to this repo. **Do no
 
 Modify memory/plan files **only** at:
 
-1. **Session startup** — refresh [`AGENT_MEMORY.md`](AGENT_MEMORY.md): active milestone, device, last gates, blockers.
+1. **Session startup** — refresh [`AGENT_MEMORY.md`](.agent/AGENT_MEMORY.md): active milestone, device, last gates, blockers.
 2. **Milestone boundary** — tick [`BUILD_PLAN.md`](BUILD_PLAN.md); archive to [`BUILD_PLAN_COMPLETED.md`](BUILD_PLAN_COMPLETED.md); refresh [`KNOWLEDGE_BASE.md`](KNOWLEDGE_BASE.md) index if SoT paths changed.
 3. **Architectural pivot** — new [`docs/adr/`](docs/adr/) entry; cross-link from [`KNOWLEDGE_BASE.md`](KNOWLEDGE_BASE.md).
 
@@ -442,6 +442,9 @@ Use these from repo root unless a script documents otherwise.
 | `pns_fleet_macro_export.ps1` | Milestone **18.4** — cross-device CSV from latest matrix + parity artifacts. |
 | `pns_capability_catalog_gate.ps1` | Milestone **18.5** — host catalog version + row count + format descriptor gate. |
 | `pns_changelog_gate.ps1` | Host **CHANGELOG coverage** — latest release header, required milestone mentions, `versionCode` sync vs `scripts/changelog_coverage.v1.json` (wired in `pns_verify_toolchain.ps1`). |
+| `pns_human_decision_gate.ps1` | Host — every open `[HUMAN]` BUILD_PLAN row cites an `H-Dnn` decision in `docs/HUMAN_DECISIONS.md`, and every automation path named there exists (Tier 0). |
+| `pns_privacy_permission_gate.ps1` | Host — every mapped manifest permission has a disclosure in `PRIVACY.md` (Tier 0). |
+| `pns_dependabot_triage.ps1` | Read-only Dependabot triage via `gh` — recommends MERGE_CANDIDATE / REVIEW_MAJOR / FIX_OR_DEFER / WAIT per PR; writes `hfr-runs/dependabot_triage_*.md`. Never merges. |
 | `pns_fleet_matrix_diff.ps1` | Milestone **16.3** — Markdown diff of two **`fleet_device_matrix.json`** files (HFR, RAW, roles, **`featureGates`**, encoder stub). |
 | `fleet_matrix_schema_validate.py` | Milestone **16.12** — structural validation of pulled matrix JSON (schema v1, sorted **`cameraId`** on full tier). |
 | `pns_legacy_regression_pack.ps1` | Milestone **16.7** — canonical wrapper → **`pns_op13_regression_pack.ps1`** (optional legacy device lane: matrix + aux DNG + parity; not default on CPH2583). |
@@ -505,7 +508,7 @@ Use these from repo root unless a script documents otherwise.
 | `pns_perf_budget_host_gate.ps1` | Milestone **T.8** — `PERFORMANCE_BUDGETS.md` ↔ `PerfBudget.kt` / `PerfBudgetTest` drift (wired in **`pns_verify_toolchain.ps1`**). |
 | `pns_fdroid_metadata_validate.ps1` | Milestone **T.10** — `metadata/metadata.yml` + en-US store assets vs `app/build.gradle.kts`; wired in **`pns_prerelease_gate.ps1`**. |
 | `pns_repro_build_verify.ps1` | Milestone **T.11** — version sync, lockfile, PRIVACY/NOTICE README links, SBOM purl fingerprint; optional **`-ApkPath`** cert class. |
-| `pns_local_dev_parallel.ps1` | Milestone **T.15** — Tier 0 host gates (no Gradle); **8** jobs when bootstrap validate enabled (**`-SkipBootstrap`** for legacy 7-job lane); **PS7+** parallel — see **`docs/LOCAL_FIRST_DEV_LOOP.md`**. |
+| `pns_local_dev_parallel.ps1` | Milestone **T.15** — Tier 0 host gates (no Gradle); **10** jobs when bootstrap validate enabled (**`-SkipBootstrap`** for legacy 9-job lane); **PS7+** parallel — see **`docs/LOCAL_FIRST_DEV_LOOP.md`**. |
 | `pns_validate_bootstrap.ps1` | Sprint **TM.0** — bootstrap template file/label/module scaffold gate (wired in Tier 0). |
 | `pns_watch_agent_gates.ps1` | Sprint **TM.0** — routes **`-Step tier0|tier1|tier2|usb-capture|usb-chrome|bootstrap`**; batch supers in `.cursor/commands/` — see `docs/BATCH_COMMANDS.md`. |
 | `pns_check_batch_commands.ps1` | Bootstrap batch registry — sync for **28** `.cursor/commands/*.md` files (23 atomic + 5 super). |
@@ -575,7 +578,7 @@ Composio-oriented tools (names vary by deployment) often include search, multi-e
 
 | Tier | Script | When |
 |------|--------|------|
-| **0** | `pns_local_dev_parallel.ps1` | While editing — **8** host gates in parallel (~5–15s); **`-SkipBootstrap`** omits bootstrap validate |
+| **0** | `pns_local_dev_parallel.ps1` | While editing — **10** host gates in parallel (~5–15s); **`-SkipBootstrap`** omits bootstrap validate |
 | **1** | `pns_prerelease_gate.ps1 -SkipGradle` | Before commit — full prerelease host lane |
 | **2** | `pns_verify_toolchain.ps1 -RunTests` | Before push — Gradle + Detekt + lint + unit tests + Kover |
 | **3** | USB gates (sequential, one serial) | Capture **or** chrome — never parallel on same device |

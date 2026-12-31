@@ -90,6 +90,67 @@ object LutPipeline {
         }
     }
 
+    /**
+     * Tetrahedral interpolation (IMP-27). Same input/clamp/NaN contract as
+     * [applyTrilinearInto], but only three lattice corners contribute per
+     * sample (the tetrahedron that contains the point), so it is cheaper than
+     * trilinear and does not introduce the hue shifts trilinear can show on
+     * saturated edges of a LUT. Writes into [out] at [offset].
+     */
+    fun applyTetrahedralInto(
+        rIn: Float, gIn: Float, bIn: Float,
+        lut: Lut3D,
+        out: FloatArray,
+        offset: Int = 0,
+    ) {
+        require(rIn.isFinite() && gIn.isFinite() && bIn.isFinite()) {
+            "RGB sample contains NaN or Infinity (r=$rIn g=$gIn b=$bIn)"
+        }
+        require(out.size >= offset + 3) {
+            "out must have room for 3 floats at offset=$offset (size was ${out.size})"
+        }
+        val maxIdx = lut.size - 1
+        val r = rIn.coerceIn(0f, 1f) * maxIdx
+        val g = gIn.coerceIn(0f, 1f) * maxIdx
+        val b = bIn.coerceIn(0f, 1f) * maxIdx
+
+        val r0 = floor(r).toInt().coerceAtMost(maxIdx)
+        val g0 = floor(g).toInt().coerceAtMost(maxIdx)
+        val b0 = floor(b).toInt().coerceAtMost(maxIdx)
+        val fr = r - r0
+        val fg = g - g0
+        val fb = b - b0
+
+        // Corner offsets (dr, dg, db) as 0/1 steps from (r0, g0, b0).
+        // Sort the three axes by fractional weight, largest first; the path
+        // 000 -> e(a1) -> e(a1)+e(a2) -> 111 spans the containing tetrahedron.
+        val axes = arrayOf(fr to 0, fg to 1, fb to 2).sortedByDescending { it.first }
+        val (w1, a1) = axes[0]
+        val (w2, a2) = axes[1]
+        val (w3, _) = axes[2]
+
+        val step1 = IntArray(3).also { it[a1] = 1 }
+        val step12 = IntArray(3).also { it[a1] = 1; it[a2] = 1 }
+        val step123 = intArrayOf(1, 1, 1)
+        val origin = IntArray(3)
+
+        for (ch in 0..2) {
+            val c000 = sampleCorner(lut, r0, g0, b0, origin, ch)
+            val cA = sampleCorner(lut, r0, g0, b0, step1, ch)
+            val cAB = sampleCorner(lut, r0, g0, b0, step12, ch)
+            val c111 = sampleCorner(lut, r0, g0, b0, step123, ch)
+            out[offset + ch] = c000 + (cA - c000) * w1 + (cAB - cA) * w2 + (c111 - cAB) * w3
+        }
+    }
+
+    private fun sampleCorner(lut: Lut3D, r0: Int, g0: Int, b0: Int, step: IntArray, ch: Int): Float {
+        val maxIdx = lut.size - 1
+        val r = (r0 + step[0]).coerceAtMost(maxIdx)
+        val g = (g0 + step[1]).coerceAtMost(maxIdx)
+        val b = (b0 + step[2]).coerceAtMost(maxIdx)
+        return sampleChannel(lut, r, g, b, ch)
+    }
+
     private fun sampleChannel(lut: Lut3D, r: Int, g: Int, b: Int, channel: Int): Float {
         val idx = ((b * lut.size + g) * lut.size + r) * 3 + channel
         return lut.samples[idx]

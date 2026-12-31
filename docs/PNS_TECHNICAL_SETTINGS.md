@@ -57,7 +57,7 @@
 | Mode | Label | Summary behavior |
 |------|-------|------------------|
 | **Auto** | A | HAL **AE/AF** program; readout ISO/shutter chips show **Auto** unless user locks an axis. |
-| **M** | M | **Manual focus distance** on preview (drag); ISO/shutter from **readout chips**, not “full manual” on the dial alone. |
+| **M** | M | **Manual focus distance** on preview (drag); ISO/shutter from **readout chips**, not “full manual” on the dial alone. **Snap presets (IMP-10):** 1 / 1.5 / 2 / 2.5 / 5 m and ∞ chips above the rack, offered only within the lens closest-focus range (`ManualFocusDistance.snapPresetDiopters`). |
 | **H** | H | **Highlight protection** — see [§2](#2-h-mode-highlight). |
 | **S** | S | Street: AF at **infinity**; tap preview to refocus. |
 | **Monochrome** | MONO | Dedicated hardware **monochrome sensor** mode (not LUT emulation). Dial option appears only when a dedicated monochrome camera is detected (`MonochromeCameraSupport`). Selecting MONO routes to that camera id and enables tiered still fallback: hardware still (`RAW/JPEG` when healthy) → safe JPEG retry → preview-frame fallback snapshot (`MONO_FALLBACK_SNAPSHOT_SAVED`). |
@@ -413,6 +413,7 @@ Full regression table: `docs/REVERTED_FEATURES_RESTORE_LIST.md` §8.
 | `showHighlightClipZebra` | **false** | Near-clip zebra (legacy toggle; syncs with `falseColorMode`) |
 | `falseColorMode` | **off** | `off` / `zebra` / `false_color` — zebra + false-color bands on YUV analysis |
 | `zebraIreThreshold` | **95** | IRE % (75–100) → luma threshold for zebra grid |
+| `falseColorMode` **EL Zone** (IMP-08) | picker entry, el_zone | Stop-based **-6..+6** zones from 18 % grey (ElZoneScale): Y treated as gamma **2.2** (DISPLAY_GAMMA), tint alpha **0x99**, 13-colour palette (ZONE_RGB). Tile cycle skips it (FalseColor → Off). Renderer: PreviewLumaHistogram.buildFalseColorGridYuv420Y(elZonePalette=); controller setFalseColorEnabled(enabled, elZonePalette). |
 | `showHighlightWeightedMeter` | **true** | H-mode-related UI |
 | `enablePostRawSensitivityBoost` | **false** | See §5.4 |
 | `enableLensOpticalStabilization` | **true** | Preview + still policy in `PreviewStabilization` |
@@ -790,5 +791,6 @@ Details: **`AGENTS.md`** — CRITICAL GLES preview aspect.
 | 2026-05-21 | Parity: removed **RAW-only** darken; **TARGET_MEDIAN_BIN = 40** (single knob for DNG + tonal). |
 
 | 2026-05-29 | M17: fleet UI visibility gate, hub search/highlight, 1080p@30 video format + probe invalidation on matrix rescan. |
+| 2026-12-31 | IMP-08 EL Zone false-color palette; IMP-17 crop guide **`DUAL_16_9_9_16`** (16:9 + 9:16 frames, appended last, ordinal 8; `CropGuideGeometry`); IMP-13 horizon **level-lock tick** (`LevelLockTracker` enter ±1.5°, exit ±2.5°, `CaptureHaptics.fireLevelLockTick`). |
 
 *Append rows here when this file is updated for traceability.*

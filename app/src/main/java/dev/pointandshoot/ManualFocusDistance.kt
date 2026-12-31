@@ -14,6 +14,7 @@ object ManualFocusDistance {
     private const val TAG = "PNS.FocusPeaking"
     private const val DEFAULT_FALLBACK_MAX_DIOPTERS = 8f
     private const val DRAG_PIXELS_TO_DIOPTERS = 0.0018f
+    private const val PRESET_DIOPTER_TOLERANCE = 0.0001f
 
     data class FocusRange(
         /** Always `0` (infinity) for the rack slider. */
@@ -71,6 +72,21 @@ object ManualFocusDistance {
     /** Positive [dragPixels] (finger moved right on the finder) increases diopters → closer focus. */
     fun nudgeFromDrag(current: Float, dragPixels: Float, chars: CameraCharacteristics): Float {
         return clamp(current + dragPixels * DRAG_PIXELS_TO_DIOPTERS, maxDiopters(chars))
+    }
+
+    /** One-tap focus snap distances in metres (IMP-10). Infinity is always offered separately. */
+    @Suppress("MagicNumber")
+    val SNAP_PRESET_METERS: List<Float> = listOf(1f, 1.5f, 2f, 2.5f, 5f)
+
+    /**
+     * Snap presets in diopters, nearest to farthest, for the lens range [maxDiopters].
+     * A preset is offered only when the lens can focus that close (`1/m <= maxDiopters`).
+     * Infinity (`0`) is always last. Fixed-at-infinity lenses return only `[0]`.
+     */
+    fun snapPresetDiopters(maxDiopters: Float): List<Float> {
+        if (maxDiopters <= 0f) return listOf(0f)
+        val reachable = SNAP_PRESET_METERS.map { 1f / it }.filter { it <= maxDiopters + PRESET_DIOPTER_TOLERANCE }
+        return reachable + 0f
     }
 
     fun formatDioptersShort(diopters: Float?): String {

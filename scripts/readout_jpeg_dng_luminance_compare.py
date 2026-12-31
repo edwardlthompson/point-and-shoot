@@ -2,7 +2,7 @@
 """
 Compare JPEG companion vs DNG from the same locked-ISO still capture (linear luminance proxy).
 
-Requires: Pillow, numpy; optional rawpy for DNG (pip install rawpy pillow numpy).
+Requires: Pillow>=13.0.0, numpy; optional rawpy for DNG (pip install -r scripts/requirements-compare.txt).
 
 Usage:
   python scripts/readout_jpeg_dng_luminance_compare.py path/to/shot.jpg path/to/shot.dng
@@ -21,7 +21,7 @@ import numpy as np
 try:
     from PIL import Image
 except ImportError:
-    print("ERROR: Pillow required (pip install pillow)", file=sys.stderr)
+    print("ERROR: Pillow>=13.0.0 required (pip install -r scripts/requirements-compare.txt)", file=sys.stderr)
     sys.exit(2)
 
 try:

@@ -103,3 +103,28 @@ Catch-up for Nov 17–18 (the daily brief did not run those mornings).
 **Tasks for the planning agent**
 
 - [x] Bump the Gradle wrapper 9.5.1 → 9.9.4 and commit the regenerated wrapper jar and distributionSha256Sum (Critical Kotlin DSL plugin-accessor code injection, High includeModule regex filter; supersedes the open 9.9.2/8.14.8 wrapper row) — It closes a Critical build-time code-injection hole and a dependency-filter bypass in every Gradle build of this repo. Label: [AGENT][LOCAL] · Priority: P1 · https://docs.gradle.org/9.9.4/release-notes.html (synced to BUILD_PLAN)
+
+## 2026-12-30
+
+**Security & stack updates**
+- Kotlin 2.4.0 (pinned in `gradle/libs.versions.toml`) is below the fix for CVE-2026-53914, an unsafe deserialization flaw in build cache metadata (CWE-502). Fixed in Kotlin 2.4.20. Scores disagree: NVD 9.8, mvnrepository 6.7. [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-53914) · [Kotlin 2.4.20 release](https://blog.jetbrains.com/kotlin/2026/09/kotlin-2-4-20-released/)
+
+**Product, competitor & hardware inspiration**
+- Android 17 device-type APIs report whether a camera is built-in, external USB, or virtual. Reported from Beta 3; not checked against the stable release notes. [source](https://android.gadgethacks.com/news/android-17-camera-features-in-every-app-how-vendor-extensions-work/)
+- CameraX external USB: a Google engineer said in 2025 that CameraX does not support UVC cameras, and pointed to `PackageManager.FEATURE_CAMERA_EXTERNAL`. [source](https://groups.google.com/a/android.com/g/camerax-developers/c/0Q5DHEE-FZo)
+
+**Tasks for the planning agent**
+- [ ] Bump Kotlin 2.4.0 → 2.4.20 (CVE-2026-53914) — Label: [AGENT][LOCAL] · Priority: P1 · https://nvd.nist.gov/vuln/detail/CVE-2026-53914
+- [ ] Verify CameraX stable status (1.6.1 vs 1.7.0) — Label: [HUMAN] · Priority: P3 · https://developer.android.com/jetpack/androidx/releases/camerax
+- [ ] Check Android 17 device-type API against stable release notes — Label: [AGENT][LOCAL] · Priority: P2 · https://android.gadgethacks.com/news/android-17-camera-features-in-every-app-how-vendor-extensions-work/
+
+
+## 2026-12-31
+
+**Product, competitor & hardware inspiration**
+
+- Blackmagic Camera for Android `v3.6.1` & Studio Camera Firmware `10.4` (late December 2026, [Newsshooter](https://www.newsshooter.com/) · [Blackmagic Design](https://www.blackmagicdesign.com/)) highlight faster live preview LUT toggling, smoother hardware rocker zoom precision (Tilta Nucleus pattern — directly adaptable to OnePlus 13 volume-rocker smooth zoom), low-latency audio monitoring with remote audio meters, and lightweight LAN REST monitoring endpoints.
+
+**Tasks for the planning agent**
+
+- [ ] Prototype fast live preview LUT toggling and smooth volume-rocker zoom curves (inspired by Blackmagic Camera `v3.6.1`'s fast LUT switcher and hardware rocker zoom), plus evaluate a lightweight local LAN status/shutter trigger endpoint for tripod shoots. — Label: [AGENT][LOCAL] · Priority: P3 · https://www.blackmagicdesign.com/

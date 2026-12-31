@@ -35,6 +35,8 @@ $steps = @(
   @{ Name = "fdroid_metadata";    Script = "pns_fdroid_metadata_validate.ps1" }
   @{ Name = "repro_build_verify";  Script = "pns_repro_build_verify.ps1" }
   @{ Name = "fixture_dng_gates";  Script = "pns_fixture_dng_gates.ps1" }
+  @{ Name = "privacy_permission"; Script = "pns_privacy_permission_gate.ps1" }
+  @{ Name = "human_decision";     Script = "pns_human_decision_gate.ps1" }
 )
 
 if (-not $SkipBootstrap) {

@@ -1,0 +1,24 @@
+# Weekly upstream template-update check (BOOT.4). Read-only: prints a notice when
+# edwardlthompson/agent-project-bootstrap publishes a newer release. It never
+# commits, opens PRs, or edits repo files. See docs/UPGRADING_FROM_TEMPLATE.md.
+name: Template update check
+
+on:
+  schedule:
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  template-update:
+    name: Check upstream template version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run template update check
+        shell: pwsh
+        run: ./scripts/pns_check_template_updates.ps1 -Verbose

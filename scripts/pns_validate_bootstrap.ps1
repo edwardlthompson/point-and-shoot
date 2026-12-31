@@ -41,7 +41,7 @@ function Require-FileContains {
 
 # Core template files
 Require-Path "AGENTS.md"
-Require-Path "AGENT_MEMORY.md"
+Require-Path ".agent/AGENT_MEMORY.md"
 Require-Path "BUILD_PLAN.md"
 Require-Path "BUILD_PLAN_COMPLETED.md"
 Require-Path "COMPLETED_TASKS.md"
@@ -97,7 +97,7 @@ Require-FileContains "BUILD_PLAN.md" '\[ADB\]' "BUILD_PLAN has [ADB] labels"
 Require-FileContains "BUILD_PLAN.md" '\[AUTO\]' "BUILD_PLAN has [AUTO] labels"
 Require-FileContains "AGENTS.md" 'Template file map' "AGENTS.md template map"
 Require-FileContains "AGENTS.md" 'Agent router' "AGENTS.md agent router"
-Require-FileContains ".template-version" '0\.15\.0' ".template-version is 0.15.0"
+Require-FileContains ".template-version" '^\d+\.\d+\.\d+' ".template-version is a semver"
 
 # Module scaffolds (Sprint TM)
 foreach ($mod in @("pns-core", "pns-fleet", "pns-capture", "pns-preview")) {

@@ -30,12 +30,9 @@ fun CompositionGuideOverlay(
         val strokeW = maxOf(1.5f, min(w, h) * 0.003f)
         val stroke = Stroke(width = strokeW)
 
+        val cropBoxes = CropGuideGeometry.boxesFor(crop, w, h)
         val cropRect =
-            if (crop != CropGuideAspect.OFF && crop.widthOverHeight > 0f) {
-                aspectRect(w, h, crop.widthOverHeight)
-            } else {
-                null
-            }
+            cropBoxes.firstOrNull()?.let { b -> Rect(b.left, b.top, b.right, b.bottom) }
 
         if (cropRect != null) {
             val r = cropRect
@@ -75,6 +72,15 @@ fun CompositionGuideOverlay(
                 style = stroke,
             )
         }
+        // IMP-17: paired second frame (e.g. 9:16 alongside 16:9), outline only.
+        cropBoxes.drop(1).forEach { b ->
+            drawRect(
+                color = GuideColor,
+                topLeft = Offset(b.left, b.top),
+                size = Size(b.width, b.height),
+                style = stroke,
+            )
+        }
 
         val gridBounds = cropRect ?: Rect(0f, 0f, w, h)
         when (grid) {
@@ -86,21 +92,6 @@ fun CompositionGuideOverlay(
             GridOverlayMode.SQUARE_3X3 -> drawSquare3x3InRect(gridBounds, strokeW)
         }
     }
-}
-
-private fun aspectRect(w: Float, h: Float, widthOverHeight: Float): Rect {
-    val boxW: Float
-    val boxH: Float
-    if (w / h > widthOverHeight) {
-        boxH = h
-        boxW = h * widthOverHeight
-    } else {
-        boxW = w
-        boxH = w / widthOverHeight
-    }
-    val left = (w - boxW) / 2f
-    val top = (h - boxH) / 2f
-    return Rect(left, top, left + boxW, top + boxH)
 }
 
 private fun DrawScope.drawThirdsInRect(r: Rect, strokeW: Float) {

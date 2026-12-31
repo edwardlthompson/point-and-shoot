@@ -2,21 +2,28 @@
 
 package dev.pointandshoot
 
+import android.graphics.Bitmap
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,8 +40,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -51,6 +67,7 @@ private val Tabs =
     )
 
 @Composable
+@Suppress("LongMethod")
 fun PnsLibraryDeskScreen(
     items: List<MediaItem>,
     selected: MediaItem?,
@@ -318,20 +335,73 @@ fun PnsLibraryDeskScreen(
                 }
                 else -> {
                     Text("Redact, evidence, bug pack", color = Color.White)
+                    var redactPreviewBitmap by remember { mutableStateOf<Bitmap?>(null) }
+                    var redactBoxes by remember { mutableStateOf<List<GalleryRedact.Box>>(emptyList()) }
+                    var showRedactDialog by remember { mutableStateOf(false) }
                     if (selected != null && !selected.isRaw && !selected.isVideo) {
                         Button(
                             onClick = {
                                 scope.launch {
-                                    val uri = GalleryRedact.redactCopy(context, selected.uri, emptyList(), selected.displayName)
-                                    if (uri != null) {
-                                        SharingManager.shareSingle(context, uri, "Share redacted copy")
-                                        status = "Redacted copy shared"
+                                    val (bmp, faces) =
+                                        withContext(Dispatchers.IO) {
+                                            val preview = loadGalleryThumbnail(context, selected.uri, 1024)
+                                            val detected = preview?.let(GalleryRedact::detectFacesInBitmap).orEmpty()
+                                            preview to detected
+                                        }
+                                    if (bmp == null) {
+                                        status = "Could not load photo for redaction"
                                     } else {
-                                        status = "Redact failed"
+                                        redactPreviewBitmap?.recycle()
+                                        redactPreviewBitmap = bmp
+                                        redactBoxes = faces
+                                        showRedactDialog = true
                                     }
                                 }
                             },
                         ) { Text("Redact-before-share") }
+                    }
+                    if (showRedactDialog && selected != null && redactPreviewBitmap != null) {
+                        RedactPreviewDialog(
+                            bitmap = redactPreviewBitmap!!,
+                            boxes = redactBoxes,
+                            onAddBox = { box -> redactBoxes = redactBoxes + box },
+                            onClear = { redactBoxes = emptyList() },
+                            onAutoDetect = {
+                                redactBoxes = GalleryRedact.detectFacesInBitmap(redactPreviewBitmap!!)
+                            },
+                            onDismiss = {
+                                showRedactDialog = false
+                                redactPreviewBitmap?.recycle()
+                                redactPreviewBitmap = null
+                            },
+                            onConfirmShare = {
+                                val targets = GalleryRedact.normalizeBoxes(redactBoxes)
+                                if (targets.isEmpty()) {
+                                    status = "Target at least one face or box before sharing"
+                                } else {
+                                    scope.launch {
+                                        val uri =
+                                            withContext(Dispatchers.IO) {
+                                                GalleryRedact.redactCopy(
+                                                    context,
+                                                    selected.uri,
+                                                    targets,
+                                                    selected.displayName,
+                                                )
+                                            }
+                                        showRedactDialog = false
+                                        redactPreviewBitmap?.recycle()
+                                        redactPreviewBitmap = null
+                                        if (uri != null) {
+                                            SharingManager.shareSingle(context, uri, "Share redacted copy")
+                                            status = "Redacted copy shared (${targets.size} box(es))"
+                                        } else {
+                                            status = "Redact failed — nothing shared"
+                                        }
+                                    }
+                                }
+                            },
+                        )
                     }
                     if (selected != null) {
                         Button(
@@ -370,4 +440,126 @@ fun PnsLibraryDeskScreen(
             }
         }
     }
+}
+
+@Composable
+private fun RedactPreviewDialog(
+    bitmap: Bitmap,
+    boxes: List<GalleryRedact.Box>,
+    onAddBox: (GalleryRedact.Box) -> Unit,
+    onClear: () -> Unit,
+    onAutoDetect: () -> Unit,
+    onDismiss: () -> Unit,
+    onConfirmShare: () -> Unit,
+) {
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    var dragStart by remember { mutableStateOf<Offset?>(null) }
+    var dragCurrent by remember { mutableStateOf<Offset?>(null) }
+    val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
+    val aspect = (bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1).toFloat()).coerceIn(0.4f, 2.5f)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Redact before share") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    if (boxes.isEmpty()) {
+                        "No faces detected. Drag across the preview to draw a redaction box."
+                    } else {
+                        "${boxes.size} region(s) targeted. Drag to add more before sharing."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(aspect)
+                            .onSizeChanged { canvasSize = it }
+                            .pointerInput(canvasSize) {
+                                detectDragGestures(
+                                    onDragStart = { start ->
+                                        dragStart = start
+                                        dragCurrent = start
+                                    },
+                                    onDrag = { change, _ ->
+                                        change.consume()
+                                        dragCurrent = change.position
+                                    },
+                                    onDragEnd = {
+                                        val s = dragStart
+                                        val e = dragCurrent
+                                        val hasCanvas = canvasSize.width > 0 && canvasSize.height > 0
+                                        if (s != null && e != null && hasCanvas) {
+                                            GalleryRedact.normalizeBox(
+                                                GalleryRedact.Box(
+                                                    left = s.x / canvasSize.width,
+                                                    top = s.y / canvasSize.height,
+                                                    right = e.x / canvasSize.width,
+                                                    bottom = e.y / canvasSize.height,
+                                                ),
+                                            )?.let(onAddBox)
+                                        }
+                                        dragStart = null
+                                        dragCurrent = null
+                                    },
+                                    onDragCancel = {
+                                        dragStart = null
+                                        dragCurrent = null
+                                    },
+                                )
+                            },
+                ) {
+                    Image(
+                        bitmap = imageBitmap,
+                        contentDescription = "Redaction preview",
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        boxes.forEach { box ->
+                            val x = box.left * size.width
+                            val y = box.top * size.height
+                            val w = (box.right - box.left) * size.width
+                            val h = (box.bottom - box.top) * size.height
+                            drawRect(
+                                color = Color(0xCC141414),
+                                topLeft = Offset(x, y),
+                                size = Size(w, h),
+                            )
+                            drawRect(
+                                color = Color(0xFFFF5C00),
+                                topLeft = Offset(x, y),
+                                size = Size(w, h),
+                                style = Stroke(width = 3f),
+                            )
+                        }
+                        val s = dragStart
+                        val e = dragCurrent
+                        if (s != null && e != null) {
+                            drawRect(
+                                color = Color(0xFFFF5C00),
+                                topLeft = Offset(minOf(s.x, e.x), minOf(s.y, e.y)),
+                                size = Size(kotlin.math.abs(e.x - s.x), kotlin.math.abs(e.y - s.y)),
+                                style = Stroke(width = 3f),
+                            )
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onAutoDetect) { Text("Auto-detect") }
+                    OutlinedButton(onClick = onClear) { Text("Clear") }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirmShare,
+                enabled = boxes.isNotEmpty(),
+            ) { Text("Share redacted copy") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }

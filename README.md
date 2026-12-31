@@ -85,6 +85,8 @@ Point & Shoot learns the device. Unavailable features **disappear**. Root-only t
 
 Primary development is on a **OnePlus 12**. The same app is meant to travel — capability catalog and parity, not a pile of one-off OEM flags.
 
+**Optional Deep Adapter companion:** Point & Shoot is 100% FOSS Camera2 and never requires any extra package. On supported phones, an optional free out-of-tree **Deep Adapter** companion can be discovered from Settings / About to unlock hardware modes beyond Camera2.
+
 **Privacy is default.** No analytics. On-device face work. Network features are opt-in. See [PRIVACY.md](PRIVACY.md).
 
 ## Install & updates
@@ -98,6 +100,8 @@ Primary development is on a **OnePlus 12**. The same app is meant to travel — 
 | **F-Droid** | Metadata is in-repo; listing is next |
 
 A production-signed build will not replace a debug-signed sideload. Uninstall the old one first.
+
+**Installing an APK from GitHub or Obtainium (developer verification):** Google plans to require Android developers to be verified for apps installed on certified devices, starting in 2027. Point & Shoot ships as an open-source APK outside the Play Store, so it can still be installed through Android's **advanced flow**: install the APK, then allow installs from this source when Android asks. Check the [Android developer verification announcement](https://developer.android.com/blog/posts/android-developer-verification-2027) for the current steps, because they may change before that date.
 
 Support the work: Venmo from **About & heritage**.
 

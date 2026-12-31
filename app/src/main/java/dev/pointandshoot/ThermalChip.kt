@@ -28,6 +28,10 @@ fun ThermalChip(
             append(snapshot.batteryPct?.let { "$it%" } ?: "—")
             append(" · ")
             append(drainText)
+            snapshot.drawWatts?.let {
+                append(" · ")
+                append(PreviewBatteryWatts.format(it))
+            }
         }
 
     Column(

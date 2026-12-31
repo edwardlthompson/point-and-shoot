@@ -554,4 +554,5 @@ afterEvaluate {
         listOf("testPlayDebugUnitTest", "testFossDebugUnitTest"),
     )
     pnsAliasTask("lintDebug", listOf("lintPlayDebug", "lintFossDebug"))
+    pnsAliasTask("compileDebugKotlin", listOf("compilePlayDebugKotlin", "compileFossDebugKotlin"))
 }

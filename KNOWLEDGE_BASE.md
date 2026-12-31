@@ -135,7 +135,7 @@ Runtime artifact: `files/fleet_device_matrix.json` (app private storage; pulled 
 | Automation index | [AGENTS.md](AGENTS.md) | Scripts, CRITICAL locks, device rules |
 | Regression ledger | [docs/AGENT_REGRESSION_MEMORY.md](docs/AGENT_REGRESSION_MEMORY.md) | Append-only `REG-*` rows |
 | Architecture decisions | [DECISION_LOG.md](DECISION_LOG.md) · [docs/adr/](docs/adr/) | ADR-0001…0010; append-only |
-| Agent memory (ephemeral) | [AGENT_MEMORY.md](AGENT_MEMORY.md) | Session/milestone scratch pad — not REG ledger |
+| Agent memory (ephemeral) | [AGENT_MEMORY.md](.agent/AGENT_MEMORY.md) | Session/milestone scratch pad — not REG ledger |
 | Prompt library | [PROMPT_LIBRARY.md](PROMPT_LIBRARY.md) | Reusable agent workflows |
 | Probe / automation plan | [PROBE_BUILD_PLAN.md](PROBE_BUILD_PLAN.md) | §5 audit log |
 | Cursor rules | [.cursor/rules/](.cursor/rules/) | Generic bootstrap + subsystem locks (`*-lock.mdc`) |

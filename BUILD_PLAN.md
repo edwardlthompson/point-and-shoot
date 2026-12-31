@@ -242,24 +242,24 @@ From [`docs/GAP_LIST.md`](docs/GAP_LIST.md); number = rank, best fit first. Prev
 - 🔲 [AGENT][LOCAL] IMP-39 · Sensor identity and clearer capability report: Add sensor chip IDs and a plain-language summary. (INSP-123, INSP-124) — scope: modules/pns-fleet/
 - 🔲 [AGENT][LOCAL] IMP-40 · FOSS face landmarks for Eye AF: Evaluate MediaPipe (Apache-2.0); new dependency, size impact. (INSP-129) — scope: app/src/foss/
 
-## Gap list — new features (parked for human review)
+## Gap list — new features (parked for human review; first 10 promoted 2026-12-31 by the owner)
 
-Not open work. Say which NEW numbers to promote; only then do they become 🔲 rows.
+Not open work. Rows promoted to 🔲 on 2026-12-31 are the owner's top-10 picks; the rest stay ⏸ until promoted.
 
-- ⏸ NEW-01 · User exposure compensation (EV) control (INSP-024, INSP-151) — No user EV dial found; only Highlight mode drives it.
+- 🔲 [AGENT][LOCAL] NEW-01 · User exposure compensation (EV) control (INSP-024, INSP-151) — No user EV dial found; only Highlight mode drives it.
 - ⏸ NEW-02 · Auto-ETTR exposure program (INSP-001, INSP-059) — Depends on IMP-03.
-- ⏸ NEW-03 · Gyro sidecar (.gcsv / camm) logging for Gyroflow (INSP-119, INSP-120)
+- 🔲 [AGENT][LOCAL] NEW-03 · Gyro sidecar (.gcsv / camm) logging for Gyroflow (INSP-119, INSP-120)
 - ⏸ NEW-04 · Ultra HDR gain-map JPEG stills (INSP-070) — Catalog row exists but marked not applicable.
-- ⏸ NEW-05 · Onion-skin reference overlay (INSP-058, INSP-109)
-- ⏸ NEW-06 · Video pre-record buffer (INSP-050, INSP-052, INSP-121) — Stills already have a pre-capture ring.
+- 🔲 [AGENT][LOCAL] NEW-05 · Onion-skin reference overlay (INSP-058, INSP-109)
+- 🔲 [AGENT][LOCAL] NEW-06 · Video pre-record buffer (INSP-050, INSP-052, INSP-121) — Stills already have a pre-capture ring.
 - ⏸ NEW-07 · Steady-shutter (gyro) and focus trap (INSP-025, INSP-037, INSP-059)
-- ⏸ NEW-08 · Smooth zoom: pinch and volume-rocker ramp (INSP-020) — Also in the 2026-12-31 News Bot row.
-- ⏸ NEW-09 · Spot meter with EV100 and zone readout (INSP-125)
-- ⏸ NEW-10 · Handheld long exposure and light trails (INSP-033, INSP-039)
+- 🔲 [AGENT][LOCAL] NEW-08 · Smooth zoom: pinch and volume-rocker ramp (INSP-020) — Also in the 2026-12-31 News Bot row.
+- 🔲 [AGENT][LOCAL] NEW-09 · Spot meter with EV100 and zone readout (INSP-125) — **partial 2026-12-31:** `SpotMeterMath` (EV100 from luminance and ISO, zone readout, `SpotMeterMathTest` 8 JVM tests green). **Open:** metering source (spot ROI from the preview or AE region), on-screen readout, PNS_TECHNICAL_SETTINGS entry, and a USB check.
+- 🔲 [AGENT][LOCAL] NEW-10 · Handheld long exposure and light trails (INSP-033, INSP-039)
 - ⏸ NEW-11 · Live Composite / Live ND / Live GND (INSP-028, INSP-050)
 - ⏸ NEW-12 · Red night-vision UI and boosted low-light finder (INSP-053) — Changes locked chrome; needs your design OK.
 - ⏸ NEW-13 · Eye-sharpness face strip for culling (INSP-085, INSP-128)
-- ⏸ NEW-14 · Non-destructive edits with XMP sidecar (INSP-086, INSP-087, INSP-111)
+- 🔲 [AGENT][LOCAL] NEW-14 · Non-destructive edits with XMP sidecar (INSP-086, INSP-087, INSP-111)
 - ⏸ NEW-15 · RAW develop queue (DNG to finished JPEG) (INSP-001, INSP-003, INSP-063)
 - ⏸ NEW-16 · C2PA Content Credentials (INSP-015, INSP-048, INSP-133) — Adds a native dependency.
 - ⏸ NEW-17 · Cinema slate: Reel / Scene / Take and good-take flag (INSP-023, INSP-111, INSP-116)
@@ -271,8 +271,8 @@ Not open work. Say which NEW numbers to promote; only then do they become 🔲 r
 - ⏸ NEW-23 · External UVC camera input (phone as monitor) (INSP-110)
 - ⏸ NEW-24 · Open-gate and dual-aspect simultaneous record (INSP-049)
 - ⏸ NEW-25 · Audio / haptic framing guidance for eyes-free shooting (INSP-150)
-- ⏸ NEW-26 · Fast shot from screen-off (volume double press) (INSP-029) — Lock-screen launch already works.
-- ⏸ NEW-27 · Sun / golden hour and NPF star-trail calculator (INSP-107)
+- 🔲 [AGENT][LOCAL] NEW-26 · Fast shot from screen-off (volume double press) (INSP-029) — Lock-screen launch already works.
+- 🔲 [AGENT][LOCAL] NEW-27 · Sun / golden hour and NPF star-trail calculator (INSP-107) — **partial 2026-12-31:** `GoldenHourNpfMath` (solar altitude, golden and blue-hour phase, NPF limit, `GoldenHourNpfMathTest` 6 JVM tests green). **Open:** location and time source, and the on-screen panel.
 - ⏸ NEW-28 · Sound and distance shutter triggers (INSP-108)
 - ⏸ NEW-29 · Voice / whistle shutter (INSP-002)
 - ⏸ NEW-30 · Hold-shutter slide to video lock (INSP-152)

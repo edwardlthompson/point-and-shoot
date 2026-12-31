@@ -202,6 +202,14 @@ ADB: `--es pns_preview_focus_mode manual|auto|macro|…`. Gate: `pns_macro_focus
 
 ---
 
+### 3.8 User exposure compensation (NEW-01)
+
+- **Pref:** `pns_product_systems` → `user_ev_index` (Int, range −9…+9, default 0). One unit = 1/3 EV (`PnsProductPrefs.USER_EV_STEP_STOPS`).
+- **Control:** Settings → Product systems → *Exposure compensation (Auto / H)* (−/+ buttons).
+- **Applied:** `PreviewEngineScreen.applyUserEvCompensation` on the preview repeating request in Auto and H, only when no highlight comp is active (`aeHighlightComp == null`) and index ≠ 0. Converts stops to the device index with `EvDialMath.indexForStops` using `CONTROL_AE_COMPENSATION_STEP`, clamped to `CONTROL_AE_COMPENSATION_RANGE`.
+- **Log:** `PNS.UserEv` `userEvApplied index=… compIndex=…`.
+- **Not applied:** still/RAW capture paths, BKT, Tap-to-shoot.
+
 ## 4. YUV exposure chase (locked-axis Auto)
 
 **Code:** `ReadoutExposureChase.kt`, `PreviewController.maybeAdjustReadoutChaseFromHistogram` (implemented in `PreviewEngineScreen.kt` controller)

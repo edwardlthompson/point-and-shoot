@@ -22911,7 +22911,25 @@ private class PreviewController(
         }
         if (aeHighlightComp != null) {
             req.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, aeHighlightComp)
+        } else if (tap == null && (commandDialMode == CommandDialMode.Auto || commandDialMode == CommandDialMode.H)) {
+            applyUserEvCompensation(req, chars)
         }
+    }
+
+    /**
+     * NEW-01 user EV offset: [PnsProductPrefs.userEvIndex] (third-stop units) → device
+     * [CONTROL_AE_EXPOSURE_COMPENSATION] index via [EvDialMath], clamped to the HAL range.
+     * Index 0 leaves the request untouched.
+     */
+    private fun applyUserEvCompensation(req: CaptureRequest.Builder, chars: CameraCharacteristics) {
+        val index = PnsProductPrefs.userEvIndex(appContext)
+        if (index == 0) return
+        val range = chars.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE) ?: return
+        val step = chars.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP)?.toDouble() ?: return
+        val stops = EvDialMath.stopsForIndex(index, PnsProductPrefs.USER_EV_STEP_STOPS)
+        val compIndex = EvDialMath.indexForStops(stops, step, range.lower, range.upper)
+        req.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, compIndex)
+        Log.i("PNS.UserEv", "userEvApplied index=$index compIndex=$compIndex step=$step range=$range")
     }
 
     @Volatile private var lastMacroAfDiagSig: Int = Int.MIN_VALUE

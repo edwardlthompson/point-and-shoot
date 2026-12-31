@@ -8,6 +8,7 @@ All notable changes to **Point & Shoot** are documented here. The project adhere
 
 - **F-Droid `foss` flavor** — Camera2 `STATISTICS_FACES` plus AOSP `android.media.FaceDetector` for face / eye HUD; no ML Kit, Play Services, or Firebase. GitHub / Obtainium **`play`** builds keep the previous ML Kit YUV fallback. Smile-triggered still in foss uses a mouth-band heuristic (still off by default).
 - **ACES `.clf` LUT import** — the LUT importer accepts Academy Common LUT Format files with one `LUT3D` node (17/33/65 grid, integer or float bit depths). Imports are stored as `.cube`.
+- **Exposure compensation dial (Settings)** — a −/+ control in Settings sets a user EV offset in third-stop steps (±3 EV). It is applied to the preview request in Auto and H when H is not already driving compensation, clamped to the camera's range. Device check pending.
 - **Library desk filter bar** — chips for 3+ / 5 stars, Hero, Hide rejected, and DNG / JPEG / Video, with saved searches (up to 12). Rejected frames are hidden by default.
 
 ### Fixed

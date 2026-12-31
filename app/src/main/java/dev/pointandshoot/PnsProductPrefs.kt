@@ -87,6 +87,19 @@ object PnsProductPrefs {
             .apply()
     }
 
+    /** User EV offset in third-stop units (NEW-01). Applied in Auto / H when no highlight comp is active. */
+    const val USER_EV_STEP_STOPS: Double = 1.0 / 3.0
+    const val USER_EV_INDEX_LIMIT: Int = 9
+
+    fun userEvIndex(context: Context): Int =
+        prefs(context).getInt("user_ev_index", 0).coerceIn(-USER_EV_INDEX_LIMIT, USER_EV_INDEX_LIMIT)
+
+    fun setUserEvIndex(context: Context, index: Int) {
+        prefs(context).edit()
+            .putInt("user_ev_index", index.coerceIn(-USER_EV_INDEX_LIMIT, USER_EV_INDEX_LIMIT))
+            .apply()
+    }
+
     fun focusStackCount(context: Context): Int = prefs(context).getInt("focus_stack_n", 5).coerceIn(2, 12)
 
     fun setFocusStackCount(context: Context, n: Int) {

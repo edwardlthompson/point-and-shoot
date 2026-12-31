@@ -1,7 +1,7 @@
 # Build Plan
 
 <!-- remaining-tally -->
-**Remaining:** AGENT 43 · LOCAL 43 · CLOUD 0 · AUTO 2 · HUMAN 15 · ADB 0 · **60 open**
+**Remaining:** AGENT 42 · LOCAL 42 · CLOUD 0 · AUTO 1 · HUMAN 15 · ADB 0 · **58 open**
 <!-- /remaining-tally -->
 
 Live board. Canonical shape: agent-project-bootstrap `BUILD_PLAN_TEMPLATE.md`.

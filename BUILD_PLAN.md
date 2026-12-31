@@ -246,14 +246,14 @@ From [`docs/GAP_LIST.md`](docs/GAP_LIST.md); number = rank, best fit first. Prev
 
 Not open work. Rows promoted to 🔲 on 2026-12-31 are the owner's top-10 picks; the rest stay ⏸ until promoted.
 
-- 🔲 [AGENT][LOCAL] NEW-01 · User exposure compensation (EV) control (INSP-024, INSP-151) — No user EV dial found; only Highlight mode drives it.
+- 🔲 [AGENT][LOCAL] NEW-01 · User exposure compensation (EV) control (INSP-024, INSP-151) — No user EV dial found; only Highlight mode drives it. — **partial 2026-12-31:** `EvDialMath` (index ↔ stops, clamping, label; `EvDialMathTest` 3 JVM tests). **Open:** dial UI and binding to CONTROL_AE_EXPOSURE_COMPENSATION; USB check on CPH2583.
 - ⏸ NEW-02 · Auto-ETTR exposure program (INSP-001, INSP-059) — Depends on IMP-03.
-- 🔲 [AGENT][LOCAL] NEW-03 · Gyro sidecar (.gcsv / camm) logging for Gyroflow (INSP-119, INSP-120)
+- 🔲 [AGENT][LOCAL] NEW-03 · Gyro sidecar (.gcsv / camm) logging for Gyroflow (INSP-119, INSP-120) — **partial 2026-12-31:** `GyroCsvWriter` writes the documented Gyroflow `.gcsv` layout (tscale/gscale/ascale, `t,gx,gy,gz,ax,ay,az`; `GyroCsvWriterTest` 3 JVM tests). **Open:** gyro sample source, recording hook, and checking the file loads in Gyroflow (orientation XYZ unverified).
 - ⏸ NEW-04 · Ultra HDR gain-map JPEG stills (INSP-070) — Catalog row exists but marked not applicable.
-- 🔲 [AGENT][LOCAL] NEW-05 · Onion-skin reference overlay (INSP-058, INSP-109)
-- 🔲 [AGENT][LOCAL] NEW-06 · Video pre-record buffer (INSP-050, INSP-052, INSP-121) — Stills already have a pre-capture ring.
+- 🔲 [AGENT][LOCAL] NEW-05 · Onion-skin reference overlay (INSP-058, INSP-109) — **partial 2026-12-31:** `OnionSkinMath` (opacity steps, blend; `OnionSkinMathTest` 4 JVM tests). **Open:** reference-frame capture and overlay drawing.
+- 🔲 [AGENT][LOCAL] NEW-06 · Video pre-record buffer (INSP-050, INSP-052, INSP-121) — Stills already have a pre-capture ring. — **partial 2026-12-31:** `PreRecordRing` (time-bounded ring; `PreRecordRingTest` 3 JVM tests). **Open:** feed it encoder frames and flush on record start.
 - ⏸ NEW-07 · Steady-shutter (gyro) and focus trap (INSP-025, INSP-037, INSP-059)
-- 🔲 [AGENT][LOCAL] NEW-08 · Smooth zoom: pinch and volume-rocker ramp (INSP-020) — Also in the 2026-12-31 News Bot row.
+- 🔲 [AGENT][LOCAL] NEW-08 · Smooth zoom: pinch and volume-rocker ramp (INSP-020) — Also in the 2026-12-31 News Bot row. — **partial 2026-12-31:** `ZoomRamp` (ease-out ramp, volume steps, pinch target; `ZoomRampTest` 5 JVM tests). **Open:** pinch and volume-key wiring and GLES zoom contract check.
 - 🔲 [AGENT][LOCAL] NEW-09 · Spot meter with EV100 and zone readout (INSP-125) — **partial 2026-12-31:** `SpotMeterMath` (EV100 from luminance and ISO, zone readout, `SpotMeterMathTest` 8 JVM tests green). **Open:** metering source (spot ROI from the preview or AE region), on-screen readout, PNS_TECHNICAL_SETTINGS entry, and a USB check.
 - 🔲 [AGENT][LOCAL] NEW-10 · Handheld long exposure and light trails (INSP-033, INSP-039)
 - ⏸ NEW-11 · Live Composite / Live ND / Live GND (INSP-028, INSP-050)

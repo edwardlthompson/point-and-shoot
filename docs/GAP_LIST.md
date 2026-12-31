@@ -8,7 +8,7 @@ License badges in the inspiration file still apply: GPL/AGPL sources are ideas o
 
 Status mirrors the **Gap list — improvements** section of [`BUILD_PLAN.md`](../BUILD_PLAN.md), which is the live board. Counts as of this update: **2 done** (IMP-01, IMP-09), **9 partial** (code shipped, device or follow-up still open), **29 open**. All 42 NEW rows are parked as ⏸ in BUILD_PLAN until a human promotes them.
 
-**2026-12-31 promotion (owner's top-10 picks):** NEW-01, 03, 05, 06, 08, 09, 10, 14, 26, 27 are now 🔲 open in BUILD_PLAN. NEW-09 and NEW-27 have their pure math shipped (`SpotMeterMath`, `GoldenHourNpfMath`; 14 JVM tests green). The other eight are still open with no code. Nothing here is device-verified.
+**2026-12-31 promotion (owner's top-10 picks):** NEW-01, 03, 05, 06, 08, 09, 10, 14, 26, 27 are now 🔲 open in BUILD_PLAN. NEW-01, 03, 05, 06, 08, 09 and 27 have their pure logic shipped (JVM tests green, no UI or capture wiring yet). NEW-10, 14 and 26 still have no code. Nothing here is device-verified.
 
 - **Done:** IMP-01, IMP-09.
 - **Partial:** IMP-02, IMP-10, IMP-13, IMP-17, IMP-23, IMP-26, IMP-27, IMP-33, IMP-38 (see each row in BUILD_PLAN for the remaining step).

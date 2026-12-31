@@ -15,11 +15,10 @@ object PnsProductPrefs {
         Concert("concert", "Concert / silent"),
         Museum("museum", "Museum / no flash"),
         Airplane("airplane", "Airplane-safe record"),
-        Astro("astro", "Astro / star trail"),
-        Document("document", "Document scan"),
         ;
 
         companion object {
+            /** Unknown or retired ids (for example the removed `astro` / `document`) fall back to [None]. */
             fun fromId(raw: String?): CaptureRecipe =
                 entries.firstOrNull { it.id == raw } ?: None
         }
@@ -92,18 +91,6 @@ object PnsProductPrefs {
 
     fun setFocusStackCount(context: Context, n: Int) {
         prefs(context).edit().putInt("focus_stack_n", n.coerceIn(2, 12)).apply()
-    }
-
-    fun tripArmed(context: Context): Boolean = prefs(context).getBoolean("trip_armed", false)
-
-    fun setTripArmed(context: Context, on: Boolean) {
-        prefs(context).edit().putBoolean("trip_armed", on).apply()
-    }
-
-    fun bulbArmed(context: Context): Boolean = prefs(context).getBoolean("bulb_armed", false)
-
-    fun setBulbArmed(context: Context, on: Boolean) {
-        prefs(context).edit().putBoolean("bulb_armed", on).apply()
     }
 
     fun selectedImportedLut(context: Context): String? =

@@ -33,7 +33,6 @@ fun PnsProductSettingsSection() {
     var hdmi by remember { mutableStateOf(PnsProductPrefs.hdmiOutEnabled(context)) }
     var mjpeg by remember { mutableStateOf(PnsProductPrefs.mjpegWebcamEnabled(context)) }
     var ramp by remember { mutableStateOf(PnsProductPrefs.rampEnabled(context)) }
-    var trip by remember { mutableStateOf(PnsProductPrefs.tripArmed(context)) }
     var airplane by remember { mutableStateOf(PnsProductPrefs.airplaneSafe(context)) }
     val blePerms =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
@@ -106,10 +105,6 @@ fun PnsProductSettingsSection() {
         ToggleLine("Intervalometer ISO ramp", ramp) { on ->
             ramp = on
             PnsProductPrefs.setRamp(context, on, PnsProductPrefs.rampIsoStart(context), PnsProductPrefs.rampIsoEnd(context))
-        }
-        ToggleLine("Motion trip", trip) { on ->
-            trip = on
-            PnsProductPrefs.setTripArmed(context, on)
         }
         ToggleLine("Airplane-safe record", airplane) { on ->
             airplane = on

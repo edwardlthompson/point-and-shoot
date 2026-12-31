@@ -33,13 +33,6 @@ class PnsProductSystemsTest {
     }
 
     @Test
-    fun motionTrip_needsDelta() {
-        assertFalse(PnsMotionTrip.shouldFire(null, 10f))
-        assertFalse(PnsMotionTrip.shouldFire(10f, 12f, 8f))
-        assertTrue(PnsMotionTrip.shouldFire(10f, 20f, 8f))
-    }
-
-    @Test
     fun focusStack_hasRequestedCount() {
         val dists = PnsFocusStack.distancesDiopter(0.1f, 1f, 5)
         assertEquals(5, dists.size)

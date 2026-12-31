@@ -85,7 +85,11 @@ fun LutImporterScreen(onBack: () -> Unit) {
             }
             is LutImportValidator.Result.Success -> {
                 val saved = try {
-                    ImportedLutStore.save(context, displayName, bytes)
+                    ImportedLutStore.save(
+                        context,
+                        displayName,
+                        LutImportValidator.storageBytes(bytes, outcome.lut, displayName),
+                    )
                 } catch (ex: java.io.IOException) {
                     lastResult = "Save failed: ${ex.message}"
                     lastResultIsError = true
@@ -118,14 +122,14 @@ fun LutImporterScreen(onBack: () -> Unit) {
 
         Text("Import LUT", style = MaterialTheme.typography.titleLarge)
         Text(
-            text = "Adobe `.cube` 3D LUTs at 17/33/65 grid sizes. The file is validated " +
-                "(size, [0,1] domain, sample values) before being copied to app-private storage.",
+            text = "Adobe `.cube`, `.3dl`, `.spi3d` and ACES `.clf` 3D LUTs at 17/33/65 grid sizes. " +
+                "The file is validated (size, [0,1] domain, sample values) before being copied to app-private storage as `.cube`.",
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.75f),
         )
 
         Button(onClick = { pickLauncher.launch(arrayOf("*/*")) }) {
-            Text("Pick `.cube` file\u2026")
+            Text("Pick LUT file\u2026")
         }
 
         val resultText = lastResult

@@ -77,6 +77,7 @@ object LutImportValidator {
      * for body-only `.cube` payloads.
      */
     fun sniffFormat(text: String): Format {
+        if (text.trimStart().startsWith("<")) return Format.Clf
         val firstNonComment = text.lineSequence()
             .map { it.substringBefore('#').trim() }
             .firstOrNull { it.isNotEmpty() }
@@ -120,6 +121,7 @@ object LutImportValidator {
                 Format.Cube -> LutPipeline.parseCube(text)
                 Format.Dl3 -> LutPipeline.parseDl3(text)
                 Format.Spi3d -> LutPipeline.parseSpi3d(text)
+                Format.Clf -> LutClfParser.parse(text)
             }
         } catch (ex: IllegalArgumentException) {
             return Result.Failure(
@@ -161,6 +163,22 @@ object LutImportValidator {
         return Result.Success(lut = lut)
     }
 
+    /**
+     * Bytes to keep on disk for a validated import. `.cube` input is stored
+     * byte-for-byte. Other formats (`.3dl`, `.spi3d`, `.clf`) are stored as
+     * re-serialized Adobe Cube, because [ImportedLutStore] lists and loads
+     * only `.cube` files. Before this, a `.3dl` saved under a `.cube` name
+     * could not be read back.
+     */
+    fun storageBytes(bytes: ByteArray, lut: Lut3D, title: String?): ByteArray {
+        val text = bytes.toString(Charsets.UTF_8)
+        return if (sniffFormat(text) == Format.Cube) {
+            bytes
+        } else {
+            LutPipeline.serializeCube(lut, title).toByteArray(Charsets.UTF_8)
+        }
+    }
+
     /** Convenience: validate the body of a file just read from disk. */
     fun validate(bytes: ByteArray): Result {
         if (bytes.size.toLong() > MAX_TEXT_BYTES) {
@@ -180,7 +198,7 @@ object LutImportValidator {
      */
     private fun categorize(message: String): FailureCategory {
         val lower = message.lowercase()
-        return when {
+        return categorizeClf(lower) ?: when {
             lower.contains("did not declare lut_3d_size") -> FailureCategory.MalformedHeader
             lower.contains("unsupported lut_3d_size") -> FailureCategory.UnsupportedSize
             lower.contains("unsupported 3dl shaper size") -> FailureCategory.UnsupportedSize
@@ -210,8 +228,20 @@ object LutImportValidator {
         }
     }
 
+    /** CLF (`.clf`) messages from [LutClfParser]; null for non-CLF text. */
+    private fun categorizeClf(lower: String): FailureCategory? = when {
+        !lower.startsWith("clf ") -> null
+        lower.startsWith("clf unsupported process") -> FailureCategory.UnsupportedProcess
+        lower.startsWith("clf unsupported:") -> FailureCategory.UnsupportedProcess
+        lower.startsWith("clf unsupported interpolation") -> FailureCategory.UnsupportedProcess
+        lower.startsWith("clf unsupported lut3d size") -> FailureCategory.UnsupportedSize
+        lower.startsWith("clf body has") -> FailureCategory.SizeMismatch
+        lower.startsWith("clf body value") -> FailureCategory.MalformedBody
+        else -> FailureCategory.MalformedHeader
+    }
+
     /** Recognized LUT text formats. */
-    enum class Format { Cube, Dl3, Spi3d }
+    enum class Format { Cube, Dl3, Spi3d, Clf }
 
     /** Validation outcome - sealed so callers can pattern-match. */
     sealed class Result {
@@ -240,5 +270,6 @@ object LutImportValidator {
         NonUnitDomain("non-[0,1] domain"),
         SizeMismatch("size/body mismatch"),
         OutOfRange("out-of-range value"),
+        UnsupportedProcess("unsupported CLF node"),
     }
 }

@@ -83,7 +83,19 @@ fun PnsLibraryDeskScreen(
     var status by remember { mutableStateOf("") }
     var publishPassword by remember { mutableStateOf("") }
     val groups = remember(items) { GalleryCaptureGroups.group(items) }
-    val days = remember(items) { GalleryLibrary.groupByDay(items) }
+    // IMP-23: the filter bar narrows the library before the contact sheet groups it.
+    // Default spec hides rejected frames (GalleryFilterSpec's documented default).
+    var filterSpec by remember { mutableStateOf(GalleryFilterSpec()) }
+    var facet by remember { mutableStateOf(GalleryFilterFacets.Facet.Any) }
+    var savedSearches by remember { mutableStateOf(GallerySavedSearches.load(context)) }
+    val visible =
+        remember(items, filterSpec, facet, status) {
+            items.filter { item ->
+                filterSpec.matches(GalleryLibrary.load(context, galleryUriKey(item.uri))) &&
+                    GalleryFilterFacets.matchesFacet(facet, item.displayName, item.isVideo)
+            }
+        }
+    val days = remember(visible) { GalleryLibrary.groupByDay(visible) }
     val travel = remember(items) { GalleryLibrary.travelBuckets(items) }
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
@@ -121,6 +133,36 @@ fun PnsLibraryDeskScreen(
         if (status.isNotBlank()) {
             Text(status, color = PnsColors.PhotoOrange, style = MaterialTheme.typography.bodySmall)
         }
+        LibraryFilterBar(
+            spec = filterSpec,
+            facet = facet,
+            saved = savedSearches,
+            shownCount = visible.size,
+            totalCount = items.size,
+            onSpec = { filterSpec = it },
+            onFacet = { facet = it },
+            onApplySaved = { search ->
+                filterSpec = GalleryFilterSpec.decode(search.spec)
+                facet = search.facet
+            },
+            onRemoveSaved = { search -> savedSearches = GallerySavedSearches.remove(context, search) },
+            onSave = {
+                savedSearches =
+                    GallerySavedSearches.add(
+                        context,
+                        GalleryFilterFacets.Saved(
+                            name = GalleryFilterFacets.label(filterSpec, facet),
+                            spec = filterSpec.encode(),
+                            facet = facet,
+                        ),
+                    )
+                status = "Saved search"
+            },
+            onClear = {
+                filterSpec = GalleryFilterSpec()
+                facet = GalleryFilterFacets.Facet.Any
+            },
+        )
         ScrollableTabRow(selectedTabIndex = tab, containerColor = Color.Black, contentColor = Color.White) {
             Tabs.forEachIndexed { i, label ->
                 Tab(selected = tab == i, onClick = { tab = i }, text = { Text(label) })

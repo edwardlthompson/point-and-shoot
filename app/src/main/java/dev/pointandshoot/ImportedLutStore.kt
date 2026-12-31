@@ -67,7 +67,7 @@ object ImportedLutStore {
         lutBytes: ByteArray,
     ): SavedImport? {
         val dir = directory(context) ?: return null
-        val safeStem = sanitizeFilename(requestedDisplayName).removeSuffix(LUT_EXTENSION)
+        val safeStem = stemOf(sanitizeFilename(requestedDisplayName))
         val finalFile = pickAvailableFilename(dir, safeStem)
         val tmpFile = File(dir, "${finalFile.name}.tmp")
         try {
@@ -91,6 +91,16 @@ object ImportedLutStore {
         val files = dir.listFiles { f -> f.isFile && f.name.endsWith(LUT_EXTENSION) }
             ?: return emptyList()
         return files.sortedByDescending { it.lastModified() }
+    }
+
+    /**
+     * Strip a known LUT extension so `grade.clf` is stored as `grade.cube`
+     * instead of `grade.clf.cube`. Other names pass through unchanged.
+     */
+    fun stemOf(name: String): String {
+        val lower = name.lowercase()
+        val known = listOf(LUT_EXTENSION, ".clf", ".3dl", ".spi3d").firstOrNull { lower.endsWith(it) }
+        return if (known != null) name.dropLast(known.length) else name
     }
 
     /**

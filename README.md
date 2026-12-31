@@ -48,7 +48,7 @@ A locked portrait chrome built for shooting, not browsing settings.
 - **DNG first** — loadable files, not “phone RAW” that Adobe refuses
 - Hardware **JPEG** when you want a companion, optional artist/copyright on JPEG only (never rewritten onto DNG)
 - **ZSL, HDR, brackets, burst** — including long-press JPEG burst with a real cadence
-- **Recipes** — concert/museum silent, airplane-safe, intervalometer with ISO ramp, motion trip
+- **Recipes** — concert/museum silent, airplane-safe, intervalometer with ISO ramp
 - **Geotag** Off / Coarse / Precise (coarse ~1 km; DNG is never EXIF-rewritten)
 - **Home widget** that fires a still
 - Power profile: Performance / Balanced / Endurance

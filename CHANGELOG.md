@@ -7,10 +7,20 @@ All notable changes to **Point & Shoot** are documented here. The project adhere
 ### Added
 
 - **F-Droid `foss` flavor** — Camera2 `STATISTICS_FACES` plus AOSP `android.media.FaceDetector` for face / eye HUD; no ML Kit, Play Services, or Firebase. GitHub / Obtainium **`play`** builds keep the previous ML Kit YUV fallback. Smile-triggered still in foss uses a mouth-band heuristic (still off by default).
+- **ACES `.clf` LUT import** — the LUT importer accepts Academy Common LUT Format files with one `LUT3D` node (17/33/65 grid, integer or float bit depths). Imports are stored as `.cube`.
+- **Library desk filter bar** — chips for 3+ / 5 stars, Hero, Hide rejected, and DNG / JPEG / Video, with saved searches (up to 12). Rejected frames are hidden by default.
+
+### Fixed
+
+- **`.3dl` and `.spi3d` LUT imports** — these were saved under a `.cube` name with their original bytes, so they could not be loaded back. They are now stored as re-serialized `.cube`.
 
 ### Changed
 
 - Store copy and About distinguish foss (F-Droid) from play (GitHub/Obtainium). Root `fastlane/metadata/android/` is the F-Droid scrape path.
+
+### Removed
+
+- **Dead capture options** — the **Motion trip** Settings toggle and its helper, the **Astro / star trail** and **Document scan** recipes, and the unused bulb-arm preference. None of them changed capture. A saved recipe from those options falls back to **None**. README no longer advertises motion trip.
 
 ## [0.14.2] - 2026-10-22
 

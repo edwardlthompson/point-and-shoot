@@ -4,204 +4,212 @@ Gaps between the app (0.14.2) and [`INSPIRATION.md`](../INSPIRATION.md). Each li
 Current-state notes come from reading code, settings docs and the changelog on 2026-12-31. They are not device-verified.
 License badges in the inspiration file still apply: GPL/AGPL sources are ideas only.
 
-## Improvements to existing features (40) — open in BUILD_PLAN
+## Status (2026-12-31)
 
-### IMP-01 · Make Redact-before-share redact what it claims
+Status mirrors the **Gap list — improvements** section of [`BUILD_PLAN.md`](../BUILD_PLAN.md), which is the live board. Counts as of this update: **2 done** (IMP-01, IMP-09), **9 partial** (code shipped, device or follow-up still open), **29 open**. All 42 NEW rows are parked as ⏸ in BUILD_PLAN until a human promotes them.
+
+- **Done:** IMP-01, IMP-09.
+- **Partial:** IMP-02, IMP-10, IMP-13, IMP-17, IMP-23, IMP-26, IMP-27, IMP-33, IMP-38 (see each row in BUILD_PLAN for the remaining step).
+- **Open:** the remaining 29, including IMP-08, whose code shipped but still needs an on-device tint check.
+
+## Improvements to existing features (40)
+
+### IMP-01 · Make Redact-before-share redact what it claims — ✅ done
 - **Today:** Button passes an empty box list, so a fixed upper-right rectangle is painted on every photo; no face detection.
 - **Gap:** Detect faces (or let the user drag boxes), preview before sharing, and never report success if nothing was targeted.
 - **Inspiration:** INSP-016, INSP-134, INSP-135, INSP-140
 
-### IMP-02 · Wire or hide advertised-but-dead capture options
+### IMP-02 · Wire or hide advertised-but-dead capture options — 🟡 partial
 - **Today:** Motion trip and bulb have helpers/prefs with no UI or capture wiring; Astro and Document recipes are selectable but change nothing. README and CHANGELOG advertise motion trip.
 - **Gap:** Wire each one or remove it from Settings and correct the README.
 - **Inspiration:** INSP-025, INSP-059, INSP-060, INSP-108
 
-### IMP-03 · RAW-referenced zebras, false color and histogram
+### IMP-03 · RAW-referenced zebras, false color and histogram — 🔲 open
 - **Today:** All three read the processed YUV preview.
 - **Gap:** Derive clip warnings from sensor white level / RAW so they match the DNG.
 - **Inspiration:** INSP-001, INSP-059, INSP-084
 
-### IMP-04 · Gallery DNG review: clipping, peaking, 1:1 loupe
+### IMP-04 · Gallery DNG review: clipping, peaking, 1:1 loupe — 🔲 open
 - **Today:** Pinch zoom (8x) and compare exist; no histogram, clip blinkies or peaking on saved files.
 - **Gap:** Add a true RAW histogram, clip overlay, focus peaking and 1:1 loupe.
 - **Inspiration:** INSP-083, INSP-084
 
-### IMP-05 · Fleet quirk audit against CameraX quirk DB
+### IMP-05 · Fleet quirk audit against CameraX quirk DB — 🔲 open
 - **Today:** Own fleet matrix and policy plugins.
 - **Gap:** Review CameraX, Open Camera and FreeDcam quirks for OEM fixes that apply (ideas only from GPL sources).
 - **Inspiration:** INSP-002, INSP-009, INSP-011, INSP-012, INSP-126
 
-### IMP-06 · Smaller DNGs: lossless-JPEG compression spike
+### IMP-06 · Smaller DNGs: lossless-JPEG compression spike — 🔲 open
 - **Today:** DngCreator writes uncompressed DNG.
 - **Gap:** Spike TinyDNG/lossless-JPEG writer behind a flag. Touches the DNG save lock; needs a native dependency decision and ACR open 3/3.
 - **Inspiration:** INSP-001, INSP-066, INSP-067, INSP-076
 
-### IMP-07 · Aux-lens color and DNG metadata calibration
+### IMP-07 · Aux-lens color and DNG metadata calibration — 🔲 open
 - **Today:** Aux color cast investigation; de2000 gate blocked on a ColorChecker shot (HUMAN).
 - **Gap:** Add DNG Opcode/noise-profile coverage and ColorChecker-derived dual-illuminant matrices.
 - **Inspiration:** INSP-064, INSP-067, INSP-075, INSP-127
 
-### IMP-08 · EL Zone (stop-based) false color option
+### IMP-08 · EL Zone (stop-based) false color option — 🔲 open
 - **Today:** IRE-band false color.
 - **Gap:** Add a -6..+6 stops-from-middle-grey mode.
 - **Inspiration:** INSP-056, INSP-057, INSP-058
 
-### IMP-09 · Per-channel R/G/B clip dots
+### IMP-09 · Per-channel R/G/B clip dots — ✅ done
 - **Today:** RGB histogram overlay.
 - **Gap:** Add three traffic-light dots for instant channel clipping.
 - **Inspiration:** INSP-056, INSP-129
 
-### IMP-10 · Snap focus presets and DoF / hyperfocal hint
+### IMP-10 · Snap focus presets and DoF / hyperfocal hint — 🟡 partial
 - **Today:** Manual focus drag and rack waypoints; hyperfocal is computed but not surfaced on the finder. DoF / hyperfocal hint text is formatted (`DepthOfFieldMath.hintLabel`, JVM-tested) but not drawn yet; preset chips shipped.
 - **Gap:** One-tap 1 / 1.5 / 2 / 2.5 / 5 m / infinity presets on dial M and S, with a zone-focus scale.
 - **Inspiration:** INSP-040, INSP-046, INSP-107
 
-### IMP-11 · Manual focus assist: loupe and convergence cue
+### IMP-11 · Manual focus assist: loupe and convergence cue — 🔲 open
 - **Today:** Focus peaking.
 - **Gap:** Magnify while dragging focus and show a near/far convergence indicator.
 - **Inspiration:** INSP-031, INSP-039, INSP-054
 
-### IMP-12 · Independent AF and AE points
+### IMP-12 · Independent AF and AE points — 🔲 open
 - **Today:** Tap to focus/meter moves both together.
 - **Gap:** Allow separate focus and exposure reticles.
 - **Inspiration:** INSP-022, INSP-026
 
-### IMP-13 · Level: add pitch and a level-lock haptic
+### IMP-13 · Level: add pitch and a level-lock haptic — 🟡 partial
 - **Today:** Roll-only horizon. Pitch angle math exists (`pitchTiltDegFromGravity`, JVM-tested) and the level-lock tick is wired; no pitch readout yet.
 - **Gap:** Add pitch and a tick when level.
 - **Inspiration:** INSP-037, INSP-148, INSP-152
 
-### IMP-14 · Haptic detents on ISO, shutter and focal picks
+### IMP-14 · Haptic detents on ISO, shutter and focal picks — 🔲 open
 - **Today:** Shutter haptic only.
 - **Gap:** Click-wheel ticks via VibrationEffect.Composition.
 - **Inspiration:** INSP-031, INSP-038, INSP-149
 
-### IMP-15 · Quick-tap shutter option (fire on touch-down)
+### IMP-15 · Quick-tap shutter option (fire on touch-down) — 🔲 open
 - **Today:** Capture fires on release.
 - **Gap:** Optional touch-down capture for lower perceived lag.
 - **Inspiration:** INSP-028
 
-### IMP-16 · Hardware grip and remote-key mapping
+### IMP-16 · Hardware grip and remote-key mapping — 🔲 open
 - **Today:** Camera key, volume and fleet extra keys route to shutter.
 - **Gap:** User mapping for half-press, zoom lever and dial on Bluetooth grips.
 - **Inspiration:** INSP-040, INSP-105
 
-### IMP-17 · Crop guides: 65:24 and simultaneous frame markers
+### IMP-17 · Crop guides: 65:24 and simultaneous frame markers — 🟡 partial
 - **Today:** Single crop guide from 1:1 to 9:16 and 2.39:1.
 - **Gap:** Add XPan 65:24 and two frames at once (16:9 + 9:16).
 - **Inspiration:** INSP-029, INSP-049, INSP-051
 
-### IMP-18 · Bright-line frame view for focal crops
+### IMP-18 · Bright-line frame view for focal crops — 🔲 open
 - **Today:** Digital focal crops fill the finder.
 - **Gap:** Optional view showing the dimmed surround outside the crop lines. Respect chrome and GLES aspect locks.
 - **Inspiration:** INSP-047, INSP-048, INSP-055
 
-### IMP-19 · Focus-axis bracketing in BKT
+### IMP-19 · Focus-axis bracketing in BKT — 🔲 open
 - **Today:** BKT brackets exposure only; PnsFocusStack computes distances but nothing calls it.
 - **Gap:** Add focus bracketing using that helper.
 - **Inspiration:** INSP-002, INSP-011, INSP-103
 
-### IMP-20 · Save current setup as a recipe (MR slots)
+### IMP-20 · Save current setup as a recipe (MR slots) — 🔲 open
 - **Today:** Fixed picture profiles and workflow presets.
 - **Gap:** User-saved slots capturing dial, LUT, WB, crop and format.
 - **Inspiration:** INSP-018, INSP-027, INSP-035, INSP-047
 
-### IMP-21 · Share recipes by QR
+### IMP-21 · Share recipes by QR — 🔲 open
 - **Today:** Settings JSON export/import and a QR scanner already exist.
 - **Gap:** Encode a recipe as a QR card and import by scanning.
 - **Inspiration:** INSP-021, INSP-047, INSP-093, INSP-146
 
-### IMP-22 · Faster culling: instant previews and one-tap flags
+### IMP-22 · Faster culling: instant previews and one-tap flags — 🔲 open
 - **Today:** Rating, reject and hero live in the Library desk.
 - **Gap:** Put stars and reject on the viewer and use embedded previews for DNG.
 - **Inspiration:** INSP-083, INSP-091
 
-### IMP-23 · Saved filters and filter chips
+### IMP-23 · Saved filters and filter chips — 🟡 partial
 - **Today:** Ratings, keywords and collections exist; nothing filters by them.
 - **Gap:** Filter chips and saved searches (for example DNG + 5 stars + 73 mm).
 - **Inspiration:** INSP-079, INSP-082, INSP-095
 
-### IMP-24 · Compare: synced zoom and hold-to-compare
+### IMP-24 · Compare: synced zoom and hold-to-compare — 🔲 open
 - **Today:** Side-by-side compare pane.
 - **Gap:** Lock zoom/pan across both and add press-to-swap.
 - **Inspiration:** INSP-086, INSP-109
 
-### IMP-25 · Night-Scape merge quality
+### IMP-25 · Night-Scape merge quality — 🔲 open
 - **Today:** Block-align then average.
 - **Gap:** Tile alignment with robust (Wiener-style) merge; better ghost rejection.
 - **Inspiration:** INSP-003, INSP-010, INSP-044, INSP-061, INSP-062
 
-### IMP-26 · HDR still tone mapping (AgX / Sigmoid)
+### IMP-26 · HDR still tone mapping (AgX / Sigmoid) — 🟡 partial
 - **Today:** HDR still mode exists. AgX-style and sigmoid tone curves exist in `HdrCurves` (JVM-tested) but are not applied to the still path yet.
 - **Gap:** Natural highlight roll-off and desaturation.
 - **Inspiration:** INSP-063, INSP-072, INSP-132
 
-### IMP-27 · LUT quality: tetrahedral interpolation and .clf
+### IMP-27 · LUT quality: tetrahedral interpolation and .clf — 🟡 partial
 - **Today:** Trilinear .cube LUTs.
 - **Gap:** Tetrahedral sampling and .clf import; fast live LUT toggle.
 - **Inspiration:** INSP-008, INSP-019, INSP-071, INSP-131
 
-### IMP-28 · Anamorphic live desqueeze and more ratios
+### IMP-28 · Anamorphic live desqueeze and more ratios — 🔲 open
 - **Today:** Writes sample-aspect metadata only.
 - **Gap:** Desqueeze the finder (1.33 / 1.55 / 1.8x). Touches the GLES aspect lock.
 - **Inspiration:** INSP-019, INSP-026
 
-### IMP-29 · Waveform scope
+### IMP-29 · Waveform scope — 🔲 open
 - **Today:** Luma histogram only.
 - **Gap:** Add a true waveform for video.
 - **Inspiration:** INSP-019, INSP-049, INSP-058
 
-### IMP-30 · Audio safety track (-12 dB)
+### IMP-30 · Audio safety track (-12 dB) — 🔲 open
 - **Today:** Stereo only; multi-track logged as unsupported.
 - **Gap:** Dual-gain backup channel or second track.
 - **Inspiration:** INSP-115
 
-### IMP-31 · Headphone monitoring and peak hold
+### IMP-31 · Headphone monitoring and peak hold — 🔲 open
 - **Today:** PPM meters; no monitoring.
 - **Gap:** Low-latency monitor output with peak-hold markers.
 - **Inspiration:** INSP-019, INSP-114, INSP-115
 
-### IMP-32 · Verify .mcraw opens in third-party decoders
+### IMP-32 · Verify .mcraw opens in third-party decoders — 🔲 open
 - **Today:** Gate checks the header and frame count.
 - **Gap:** Host gate that decodes our .mcraw with motioncam-decoder (MIT).
 - **Inspiration:** INSP-017, INSP-078
 
-### IMP-33 · Intervalometer: shutter and WB ramp, deflicker
+### IMP-33 · Intervalometer: shutter and WB ramp, deflicker — 🟡 partial
 - **Today:** ISO ramp only. WB ramp and deflicker math exist in `IntervalometerRamp` (JVM-tested) but are not wired into the capture loop yet.
 - **Gap:** Wire WB ramp and deflicker into the intervalometer loop; add settings toggles; verify on USB.
 - **Inspiration:** INSP-030, INSP-060, INSP-103
 
-### IMP-34 · Tether page: live view, tap focus, exposure
+### IMP-34 · Tether page: live view, tap focus, exposure — 🔲 open
 - **Today:** HTTP capture/status and MJPEG are separate endpoints.
 - **Gap:** One LAN page with live view, tap-to-focus and exposure controls.
 - **Inspiration:** INSP-097, INSP-103, INSP-104, INSP-109
 
-### IMP-35 · Webcam mode controls and tally
+### IMP-35 · Webcam mode controls and tally — 🔲 open
 - **Today:** USB webcam via OS UVC; MJPEG/HDMI out.
 - **Gap:** Expose exposure/WB/LUT and a tally indicator where the pipeline allows.
 - **Inspiration:** INSP-096, INSP-097, INSP-098, INSP-101
 
-### IMP-36 · Wear remote live finder thumbnail
+### IMP-36 · Wear remote live finder thumbnail — 🔲 open
 - **Today:** Remote and timer, no picture.
 - **Gap:** Low-rate preview on the watch.
 - **Inspiration:** INSP-102
 
-### IMP-37 · Immich / WebDAV: retry queue and RAW+JPEG stacking
+### IMP-37 · Immich / WebDAV: retry queue and RAW+JPEG stacking — 🔲 open
 - **Today:** Manual publish of up to 12 files.
 - **Gap:** Queued retries, stack pairs, track Immich API changes.
 - **Inspiration:** INSP-080, INSP-089, INSP-090, INSP-092, INSP-094
 
-### IMP-38 · Battery watts and thermal telemetry in power overlay
+### IMP-38 · Battery watts and thermal telemetry in power overlay — 🟡 partial
 - **Today:** Thermal chip and drain estimate.
 - **Gap:** Show live current/wattage and zone temperatures.
 - **Inspiration:** INSP-124
 
-### IMP-39 · Sensor identity and clearer capability report
+### IMP-39 · Sensor identity and clearer capability report — 🔲 open
 - **Today:** Capability matrix and hub.
 - **Gap:** Add sensor chip IDs and a plain-language summary.
 - **Inspiration:** INSP-123, INSP-124
 
-### IMP-40 · FOSS face landmarks for Eye AF
+### IMP-40 · FOSS face landmarks for Eye AF — 🔲 open
 - **Today:** foss flavor uses HAL faces plus android.media.FaceDetector.
 - **Gap:** Evaluate MediaPipe (Apache-2.0); new dependency, size impact.
 - **Inspiration:** INSP-129

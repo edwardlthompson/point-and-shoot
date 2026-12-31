@@ -18,4 +18,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Status
-        run: python3 scripts/argus-remote.py status
+        run: |
+          # Remote console ships disabled (argus.remote.json enabled=false).
+          # Only invoke the status script when it is explicitly enabled.
+          if python3 -c "import json,sys; sys.exit(0 if json.load(open('argus.remote.json')).get('enabled') is True else 1)"; then
+            python3 scripts/argus-remote.py status
+          else
+            echo "Argus remote is disabled (argus.remote.json enabled=false); nothing to run."
+          fi

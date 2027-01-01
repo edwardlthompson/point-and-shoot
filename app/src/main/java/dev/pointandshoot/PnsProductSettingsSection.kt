@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -34,6 +35,7 @@ fun PnsProductSettingsSection() {
     var mjpeg by remember { mutableStateOf(PnsProductPrefs.mjpegWebcamEnabled(context)) }
     var ramp by remember { mutableStateOf(PnsProductPrefs.rampEnabled(context)) }
     var airplane by remember { mutableStateOf(PnsProductPrefs.airplaneSafe(context)) }
+    var evIndex by remember { mutableStateOf(PnsProductPrefs.userEvIndex(context)) }
     val blePerms =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
             val ok = grants.values.all { it }
@@ -105,6 +107,22 @@ fun PnsProductSettingsSection() {
         ToggleLine("Intervalometer ISO ramp", ramp) { on ->
             ramp = on
             PnsProductPrefs.setRamp(context, on, PnsProductPrefs.rampIsoStart(context), PnsProductPrefs.rampIsoEnd(context))
+        }
+        Text("Exposure compensation (Auto / H)", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedButton(onClick = {
+                evIndex = (evIndex - 1).coerceAtLeast(-PnsProductPrefs.USER_EV_INDEX_LIMIT)
+                PnsProductPrefs.setUserEvIndex(context, evIndex)
+            }) { Text("−", color = Color.White) }
+            Text(
+                EvDialMath.label(EvDialMath.stopsForIndex(evIndex, PnsProductPrefs.USER_EV_STEP_STOPS)),
+                color = Color.White,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            OutlinedButton(onClick = {
+                evIndex = (evIndex + 1).coerceAtMost(PnsProductPrefs.USER_EV_INDEX_LIMIT)
+                PnsProductPrefs.setUserEvIndex(context, evIndex)
+            }) { Text("+", color = Color.White) }
         }
         ToggleLine("Airplane-safe record", airplane) { on ->
             airplane = on
